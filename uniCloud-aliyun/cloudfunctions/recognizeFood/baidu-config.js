@@ -1,0 +1,7 @@
+// 百度API配置
+// ⚠️ 重要：请替换为您自己的百度API密钥
+// 申请地址：https://ai.baidu.com/tech/body
+module.exports = {
+  API_KEY: 'YOUR_API_KEY_HERE',
+  SECRET_KEY: 'YOUR_SECRET_KEY_HERE'
+};

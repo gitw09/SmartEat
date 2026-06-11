@@ -1,0 +1,28 @@
+{
+  "bsonType": "object",
+  "required": [],
+  "permission": {
+    "read": true,
+    "create": true,
+    "update": true,
+    "delete": true
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    // 这里可以根据你实际的字段，补充你的表结构，下面是示例字段，可按需修改
+    "foodName": {
+      "bsonType": "string",
+      "description": "食物名称"
+    },
+    "calorie": {
+      "bsonType": "int",
+      "description": "热量（千卡）"
+    },
+    "createTime": {
+      "bsonType": "timestamp",
+      "description": "记录创建时间"
+    }
+  }
+}

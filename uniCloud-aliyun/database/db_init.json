@@ -1,0 +1,20 @@
+{
+  "users": {
+    "data": [],
+    "options": {
+      "permission": { "read": true, "write": true }
+    }
+  },
+  "food_records": {
+    "data": [],
+    "options": {
+      "permission": { "read": true, "write": true }
+    }
+  },
+  "diet_plans": {
+    "data": [],
+    "options": {
+      "permission": { "read": true, "write": true }
+    }
+  }
+}
