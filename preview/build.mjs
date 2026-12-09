@@ -391,9 +391,9 @@ html,body{margin:0;padding:0;background:#0e1220;font-family:-apple-system,BlinkM
 .body>div{height:100%;overflow:hidden}
 .tabbar{height:56px;display:flex;background:#fff;border-top:1px solid #ebedf2;flex:none}
 .tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-size:11px;color:#999;gap:2px}
+  font-size:11px;color:#999;gap:3px}
 .tabbar .on{color:#667eea;font-weight:600}
-.tabbar .ico{width:20px;height:20px;border-radius:6px;border:1.6px solid currentColor;opacity:.75}
+.tabbar img{width:22px;height:22px;display:block}
 .uni-icon{display:inline-block}
 img{max-width:100%}
 input,textarea{border:none;outline:none;background:transparent;font-family:inherit;font-size:inherit;color:inherit}
@@ -401,8 +401,9 @@ button{border:none;outline:none;font-family:inherit}
 `;
 
 const TABS = [
-  ['首页', 'pages/index/index'], ['食谱', 'pages/recipe/recipe'], ['运动', 'pages/exercise/exercise'],
-  ['计划', 'pages/plan/plan'], ['我的', 'pages/user/user']
+  ['首页', 'pages/index/index', 'home'], ['食谱', 'pages/recipe/recipe', 'recipe'],
+  ['运动', 'pages/exercise/exercise', 'exercise'], ['计划', 'pages/plan/plan', 'plan'],
+  ['我的', 'pages/user/user', 'user']
 ];
 
 /* ---------------- 构建 ---------------- */
@@ -423,8 +424,11 @@ function buildPage(key) {
   const body = renderNodes(nodes, Object.assign(Object.create(null), conf.scope));
 
   const tabbar = conf.tab
-    ? `<div class="tabbar">${TABS.map(([label, k]) =>
-        `<div class="${k === key ? 'on' : ''}"><span class="ico"></span><span>${label}</span></div>`).join('')}</div>`
+    ? `<div class="tabbar">${TABS.map(([label, k, icon]) =>
+        `<div class="${k === key ? 'on' : ''}">
+           <img src="../../static/tabbar/${icon}${k === key ? '_active' : ''}.png" alt="">
+           <span>${label}</span>
+         </div>`).join('')}</div>`
     : '';
 
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">

@@ -646,4 +646,24 @@ export default {
   padding: 24rpx;
   font-size: 30rpx;
 }
+/* ===== 视觉升级 v2：卡片体系参考 Vant / Konsta UI ===== */
+.container { padding-bottom: 48rpx; }
+
+.week-stats, .exercise-card, .duration-card, .section {
+  background: #fff;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(31, 41, 55, .06);
+}
+.quick-item {
+  border-radius: 20rpx;
+  background: #f8f9fd;
+}
+.search-bar {
+  border-radius: 999rpx;
+  background: #eef1f8;
+}
+.add-btn { border-radius: 999rpx; box-shadow: 0 12rpx 26rpx rgba(102, 126, 234, .26); }
+.record-item { border-bottom: 1rpx solid #f1f3f8; }
+.record-item:last-child { border-bottom: none; }
+.section-title { font-size: 32rpx; font-weight: 700; color: #1f2937; }
 </style>

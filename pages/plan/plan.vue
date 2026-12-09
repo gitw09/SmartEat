@@ -737,4 +737,15 @@ export default {
   padding: 22rpx;
   font-size: 28rpx;
 }
+/* ===== 视觉升级 v2：卡片体系参考 Vant / Konsta UI ===== */
+.container { padding-bottom: 48rpx; }
+
+.goal-card, .result-card, .macro-card, .tips-card {
+  background: #fff;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(31, 41, 55, .06);
+}
+.goal-input { border-radius: 16rpx; border-color: #eceef4; }
+.save-btn { border-radius: 999rpx; box-shadow: 0 12rpx 26rpx rgba(102, 126, 234, .28); }
+.section-title { font-size: 32rpx; font-weight: 700; color: #1f2937; }
 </style>

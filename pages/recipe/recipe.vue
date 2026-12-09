@@ -1203,4 +1203,36 @@ export default {
   flex: 1;
   margin: 0;
 }
+/* ===== 视觉升级 v2：卡片体系参考 Vant / Konsta UI ===== */
+.container { padding-bottom: 48rpx; }
+
+.plan-section,
+.filter-section,
+.recipe-card {
+  background: #fff;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(31, 41, 55, .06);
+}
+/* 紫色渐变卡片只统一圆角与投影，不动底色 */
+.user-info-card {
+  border-radius: 24rpx;
+  box-shadow: 0 14rpx 32rpx rgba(102, 126, 234, .28);
+}
+.user-stats { border-radius: 24rpx; }
+.personalize-banner { border-radius: 24rpx; }
+.recipe-card { overflow: hidden; margin-bottom: 20rpx; }
+.recipe-image { border-radius: 20rpx; }
+.search-bar {
+  border-radius: 999rpx;
+  background: #eef1f8;
+}
+.pref-tag, .tag, .ingredient-tag, .nutr-tag { border-radius: 999rpx; }
+.apply-plan-btn,
+.save-personalize-btn,
+.detail-add-btn,
+.custom-recipe-btn {
+  border-radius: 999rpx;
+  box-shadow: 0 12rpx 26rpx rgba(102, 126, 234, .26);
+}
+.section-title, .recommend-title { font-size: 32rpx; font-weight: 700; color: #1f2937; }
 </style>

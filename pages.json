@@ -86,23 +86,33 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "首页"
+        "text": "首页",
+        "iconPath": "static/tabbar/home.png",
+        "selectedIconPath": "static/tabbar/home_active.png"
       },
       {
         "pagePath": "pages/recipe/recipe",
-        "text": "食谱"
+        "text": "食谱",
+        "iconPath": "static/tabbar/recipe.png",
+        "selectedIconPath": "static/tabbar/recipe_active.png"
       },
       {
         "pagePath": "pages/exercise/exercise",
-        "text": "运动"
+        "text": "运动",
+        "iconPath": "static/tabbar/exercise.png",
+        "selectedIconPath": "static/tabbar/exercise_active.png"
       },
       {
         "pagePath": "pages/plan/plan",
-        "text": "计划"
+        "text": "计划",
+        "iconPath": "static/tabbar/plan.png",
+        "selectedIconPath": "static/tabbar/plan_active.png"
       },
       {
         "pagePath": "pages/user/user",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "static/tabbar/user.png",
+        "selectedIconPath": "static/tabbar/user_active.png"
       }
     ]
   }

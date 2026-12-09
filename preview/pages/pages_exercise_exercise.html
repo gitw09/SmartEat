@@ -14,9 +14,9 @@ html,body{margin:0;padding:0;background:#0e1220;font-family:-apple-system,BlinkM
 .body>div{height:100%;overflow:hidden}
 .tabbar{height:56px;display:flex;background:#fff;border-top:1px solid #ebedf2;flex:none}
 .tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-size:11px;color:#999;gap:2px}
+  font-size:11px;color:#999;gap:3px}
 .tabbar .on{color:#667eea;font-weight:600}
-.tabbar .ico{width:20px;height:20px;border-radius:6px;border:1.6px solid currentColor;opacity:.75}
+.tabbar img{width:22px;height:22px;display:block}
 .uni-icon{display:inline-block}
 img{max-width:100%}
 input,textarea{border:none;outline:none;background:transparent;font-family:inherit;font-size:inherit;color:inherit}
@@ -330,6 +330,26 @@ button{border:none;outline:none;font-family:inherit}
   padding: 12px;
   font-size: 15px;
 }
+/* ===== 视觉升级 v2：卡片体系参考 Vant / Konsta UI ===== */
+.container { padding-bottom: 24px; }
+
+.week-stats, .exercise-card, .duration-card, .section {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(31, 41, 55, .06);
+}
+.quick-item {
+  border-radius: 10px;
+  background: #f8f9fd;
+}
+.search-bar {
+  border-radius: 499.5px;
+  background: #eef1f8;
+}
+.add-btn { border-radius: 499.5px; box-shadow: 0 6px 13px rgba(102, 126, 234, .26); }
+.record-item { border-bottom: 0.5px solid #f1f3f8; }
+.record-item:last-child { border-bottom: none; }
+.section-title { font-size: 16px; font-weight: 700; color: #1f2937; }
 
 
 	.page-root {
@@ -411,5 +431,20 @@ button{border:none;outline:none;font-family:inherit}
           </div></div></div></div><div class="bottom-space"><button class="add-btn">
         记录运动（消耗 343 千卡）
       </button></div><div class="section"><div class="section-title"><svg class="uni-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#667eea" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3.5 2"/></svg><span>今日运动记录</span></div><div class="record-list"><div class="record-item"><div class="record-info"><span class="record-emoji">🏃</span><span class="record-name">跑步</span><span class="record-time">30分钟 · 07:20</span></div><div class="record-right"><span class="record-calorie">-343 千卡</span><div class="delete-btn"><svg class="uni-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#999" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></div></div></div><div class="record-item"><div class="record-info"><span class="record-emoji">🚴</span><span class="record-name">骑行</span><span class="record-time">45分钟 · 06:10</span></div><div class="record-right"><span class="record-calorie">-389 千卡</span><div class="delete-btn"><svg class="uni-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#999" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></div></div></div></div></div></div></div>
-<div class="tabbar"><div class=""><span class="ico"></span><span>首页</span></div><div class=""><span class="ico"></span><span>食谱</span></div><div class="on"><span class="ico"></span><span>运动</span></div><div class=""><span class="ico"></span><span>计划</span></div><div class=""><span class="ico"></span><span>我的</span></div></div>
+<div class="tabbar"><div class="">
+           <img src="../../static/tabbar/home.png" alt="">
+           <span>首页</span>
+         </div><div class="">
+           <img src="../../static/tabbar/recipe.png" alt="">
+           <span>食谱</span>
+         </div><div class="on">
+           <img src="../../static/tabbar/exercise_active.png" alt="">
+           <span>运动</span>
+         </div><div class="">
+           <img src="../../static/tabbar/plan.png" alt="">
+           <span>计划</span>
+         </div><div class="">
+           <img src="../../static/tabbar/user.png" alt="">
+           <span>我的</span>
+         </div></div>
 </div></div></body></html>

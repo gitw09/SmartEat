@@ -1127,4 +1127,91 @@ export default {
   box-shadow: 0 3rpx 10rpx rgba(238, 90, 36, 0.4);
   letter-spacing: 1rpx;
 }
+/* ===== 视觉升级 v2：卡片体系参考 Vant / Konsta UI ===== */
+.container { padding-bottom: 48rpx; }
+
+.calorie-card {
+  border-radius: 28rpx;
+  margin: 24rpx 24rpx 28rpx;
+  padding: 36rpx 32rpx;
+  box-shadow: 0 18rpx 40rpx rgba(102, 126, 234, .28);
+}
+.calorie-text { font-size: 26rpx; opacity: .85; letter-spacing: 1rpx; }
+.calorie-num { font-size: 76rpx; font-weight: 700; line-height: 1.12; margin-top: 10rpx; }
+.calorie-num .unit { font-size: 26rpx; font-weight: 400; opacity: .85; }
+.progress-bar {
+  height: 14rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, .25);
+  overflow: hidden;
+  margin: 26rpx 0 16rpx;
+}
+.progress-fill { border-radius: 999rpx; transition: width .4s ease; }
+.progress-tip { font-size: 24rpx; }
+.net-calorie { margin-top: 14rpx; font-size: 22rpx; opacity: .82; }
+
+.week-stats {
+  display: flex;
+  background: #fff;
+  border-radius: 24rpx;
+  margin: 0 24rpx 24rpx;
+  padding: 30rpx 0;
+  box-shadow: 0 8rpx 24rpx rgba(31, 41, 55, .06);
+}
+.week-stat { flex: 1; text-align: center; position: relative; }
+.week-stat + .week-stat::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 14rpx; bottom: 14rpx;
+  width: 1rpx;
+  background: #eef0f6;
+}
+.week-value { font-size: 40rpx; font-weight: 700; color: #1f2937; }
+.week-label { display: block; margin-top: 6rpx; font-size: 22rpx; color: #9aa1b1; }
+
+.plan-card, .water-card, .quick-card, .record-card {
+  background: #fff;
+  border-radius: 24rpx;
+  margin: 0 24rpx 24rpx;
+  padding: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(31, 41, 55, .06);
+}
+.plan-card { padding: 28rpx 32rpx; border-left: 6rpx solid #667eea; }
+
+.scan-btn {
+  margin: 0 24rpx 20rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  border-radius: 999rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 14rpx 30rpx rgba(102, 126, 234, .32);
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+  margin: 0 24rpx 24rpx;
+}
+.kb-btn {
+  height: auto;
+  line-height: 1.4;
+  padding: 24rpx 0;
+  border-radius: 20rpx;
+  background: #fff;
+  box-shadow: 0 8rpx 24rpx rgba(31, 41, 55, .06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+  font-size: 24rpx;
+  color: #4b5563;
+}
+
+.quick-item, .record-item { border-bottom: 1rpx solid #f1f3f8; }
+.quick-item:last-child, .record-item:last-child { border-bottom: none; }
+.record-item { padding: 22rpx 0; }
+.record-group-label { font-size: 22rpx; color: #9aa1b1; letter-spacing: 1rpx; }
 </style>

@@ -37,6 +37,36 @@
 | 界面预览 | 新增 `preview/`：静态渲染 6 个页面 + 2 张预览图 | 截图核对 |
 | 修复 | 食谱餐次显示英文（改用 `MEAL_NAMES`） | 预览截图 |
 
+### 第三轮：界面视觉体系（2026-12-09）
+
+参考 GitHub 上热度最高的几个移动端 UI 体系，抽取共同设计语言后落到项目上：
+
+| 参考项目 | Star | 借鉴点 |
+|---|---|---|
+| [youzan/vant](https://github.com/youzan/vant) | 24.4k | 白卡片 + 浅灰底 + 8–12px 圆角 + Cell 分隔线 |
+| [airyland/vux](https://github.com/airyland/vux) | 17.4k | 分组卡片与列表行间距节奏 |
+| [jd-opensource/nutui](https://github.com/jd-opensource/nutui) | 6.5k | 胶囊按钮、渐变主色、标签 chip |
+| [konstaui/konsta](https://github.com/konstaui/konsta) | 4.3k | iOS 风格的分组卡片与柔和投影 |
+| [umicro/uView](https://github.com/umicro/uView) | 4.2k | 750rpx 栅格下的卡片留白与圆角取值 |
+
+**落地规则（统一令牌）**
+
+| 维度 | 取值 |
+|---|---|
+| 卡片圆角 | 24rpx（大卡 28rpx） |
+| 卡片投影 | `0 8rpx 24rpx rgba(31,41,55,.06)` |
+| 主色渐变 | `135deg, #667eea → #764ba2` |
+| 胶囊按钮 | 999rpx |
+| 列表分隔 | `1rpx solid #f1f3f8`，末项无边框 |
+| 卡片间距 | 24rpx 外边距、32rpx 内边距 |
+
+**改动内容**
+
+- 首页：热量卡改 28rpx 圆角 + 品牌色投影；周统计三分栏带分隔线；快捷入口改 3 列栅格白卡；主 CTA 改紫色胶囊
+- 食谱 / 运动 / 计划 / 我的：卡片统一白底 + 圆角 + 投影；搜索栏改浅灰胶囊；按钮统一胶囊
+- tabBar：新增 5 组线稿图标（灰 / 紫两态），`tools/make-tabbar-icons.py` 可重新生成
+- 修正：紫色渐变卡片（食谱用户卡）只统一圆角投影，不覆写底色
+
 **静态校验**：33 个文件（21 个 JS + 12 个 Vue 脚本块）通过 `node --check`，0 失败。
 
 ### 与方案的三处偏差（均有原因）

@@ -641,4 +641,21 @@ export default {
   color: #999;
   font-size: 26rpx;
 }
+/* ===== 视觉升级 v2：卡片体系参考 Vant / Konsta UI ===== */
+.container { padding-bottom: 48rpx; }
+
+.account-card, .card, .stats-card {
+  background: #fff;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(31, 41, 55, .06);
+}
+.account-card { margin: 24rpx; }
+.data-actions { gap: 16rpx; margin: 0 24rpx 24rpx; }
+.data-btn {
+  border-radius: 20rpx;
+  background: #fff;
+  box-shadow: 0 8rpx 24rpx rgba(31, 41, 55, .06);
+}
+.field { border-radius: 16rpx; border-color: #eceef4; }
+.save-btn { border-radius: 999rpx; box-shadow: 0 12rpx 26rpx rgba(102, 126, 234, .28); }
 </style>
