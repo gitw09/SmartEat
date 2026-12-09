@@ -1,6 +1,9 @@
 <script>
+	import { STORAGE_KEYS } from './common/constants';
+
 	export default {
 		onLaunch: function() {
+			this.checkPrivacyConsent();
 			uni.getNetworkType({
 				success: (res) => {
 					if (res.networkType === 'none') {
@@ -13,6 +16,25 @@
 					uni.showToast({ title: '网络已断开', icon: 'none' })
 				}
 			})
+		},
+		methods: {
+			// 首次启动的隐私告知（合规要求：使用前需用户明确同意）
+			checkPrivacyConsent() {
+				if (uni.getStorageSync(STORAGE_KEYS.PRIVACY_AGREED)) return;
+				uni.showModal({
+					title: '隐私说明',
+					content: '智食光会把饮食、饮水、运动记录保存在本机；开启云同步时会保存到你自己的云空间。我们不会把这些数据用于其他用途。',
+					confirmText: '同意并继续',
+					cancelText: '查看政策',
+					success: (res) => {
+						if (res.confirm) {
+							uni.setStorageSync(STORAGE_KEYS.PRIVACY_AGREED, Date.now());
+						} else if (res.cancel) {
+							uni.navigateTo({ url: '/pages/privacy/privacy' });
+						}
+					}
+				});
+			}
 		},
 		onError: function(err) {
 			console.error('[SmartEat] 全局错误：', err)

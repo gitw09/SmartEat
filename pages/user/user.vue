@@ -14,6 +14,7 @@
       <view class="data-btn" @tap="exportData">导出数据</view>
       <view class="data-btn" @tap="clearLocalData">清空记录</view>
       <view class="data-btn" @tap="openPrivacy">隐私政策</view>
+      <view class="data-btn danger" @tap="clearCloud">删除云端</view>
     </view>
 
     <view class="card">
@@ -115,7 +116,7 @@
 
 <script>
 import { STORAGE_KEYS } from '../../common/constants';
-import { getExportData } from '../../common/records';
+import { clearCloudData, getExportData } from '../../common/records';
 import { getCurrentUser, loginLocal, logout } from '../../common/session';
 import { getUserId, getUserProfile, removeStorage, saveUserProfile } from '../../common/storage';
 import { getErrorMessage, showToast } from '../../common/utils';
@@ -259,6 +260,28 @@ export default {
       uni.setClipboardData({
         data,
         success: () => showToast('数据已复制到剪贴板', 'success')
+      });
+    },
+    clearCloud() {
+      uni.showModal({
+        title: '删除云端数据',
+        content: '将删除该账号在云端的全部饮食、饮水、运动与计划数据，删除后无法恢复。本机记录不受影响。',
+        confirmColor: '#F44336',
+        success: async (res) => {
+          if (!res.confirm) return;
+          uni.showLoading({ title: '正在删除...' });
+          try {
+            const result = await clearCloudData();
+            uni.hideLoading();
+            const total = Object.values(result)
+              .filter((n) => typeof n === 'number' && n > 0)
+              .reduce((sum, n) => sum + n, 0);
+            showToast(total > 0 ? `已删除 ${total} 条云端记录` : '云端暂无可删除数据', 'success');
+          } catch (err) {
+            uni.hideLoading();
+            showToast(getErrorMessage(err, '删除失败，请稍后重试'));
+          }
+        }
       });
     },
     clearLocalData() {
@@ -690,4 +713,11 @@ export default {
     0 14rpx 30rpx rgba(99, 102, 241, .35),
     inset 0 1rpx 0 rgba(255, 255, 255, .45);
 }
+.data-btn.danger {
+  color: #e5484d;
+  font-weight: 600;
+}
+/* 四个操作按钮改成 2×2，避免一行挤四个 */
+.data-actions { flex-wrap: wrap; }
+.data-btn { flex: 1 1 calc(50% - 8rpx); }
 </style>

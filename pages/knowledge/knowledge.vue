@@ -96,6 +96,7 @@
               <text class="nutrient-label">膳食纤维</text>
             </view>
           </view>
+          <view class="nutrient-tip">营养成分按食物分类估算，热量为实测值</view>
 
           <view class="serving-row">
             <text class="serving-label">份量</text>
@@ -704,5 +705,11 @@ export default {
   border-radius: 12rpx;
   padding: 24rpx;
   font-size: 30rpx;
+}
+.nutrient-tip {
+  font-size: 20rpx;
+  color: #9aa1b1;
+  text-align: center;
+  margin: -6rpx 0 18rpx;
 }
 </style>

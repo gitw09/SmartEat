@@ -121,7 +121,8 @@ const ICONS = {
   person: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',
   magic: 'M5 19l8-8M15 5l4 4M9 3l1 3M3 9l3 1M18 14l1 3',
   'paperplane-filled': 'M3 11l18-7-7 18-2-7-9-4z',
-  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  compose: 'M4 20h4l10-10-4-4L4 16v4zM14 6l4 4'
 };
 
 function iconSvg(attrs) {

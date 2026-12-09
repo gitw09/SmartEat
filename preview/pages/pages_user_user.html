@@ -364,6 +364,13 @@ button{border:none;outline:none;font-family:inherit}
     0 7px 15px rgba(99, 102, 241, .35),
     inset 0 0.5px 0 rgba(255, 255, 255, .45);
 }
+.data-btn.danger {
+  color: #e5484d;
+  font-weight: 600;
+}
+/* 四个操作按钮改成 2×2，避免一行挤四个 */
+.data-actions { flex-wrap: wrap; }
+.data-btn { flex: 1 1 calc(50% - 4px); }
 
 
 	/* 液态玻璃背景：彩色光晕 + 浅底，玻璃卡片在其上产生模糊层次 */
@@ -452,7 +459,7 @@ button{border:none;outline:none;font-family:inherit}
 <body><div class="phone"><div class="screen">
 <div class="statusbar"><span>9:41</span><span class="dots">▮▮▮ ⌁</span></div>
 <div class="navbar">我的</div>
-<div class="body"><div class="container"><div class="account-card"><div class="account-avatar">小</div><div class="account-info"><span class="account-name">小食</span><span class="account-desc">本地账号 · 数据保存在本机</span></div><button class="account-btn logout">退出</button></div><div class="data-actions"><div class="data-btn">导出数据</div><div class="data-btn">清空记录</div><div class="data-btn">隐私政策</div></div><div class="card"><div class="avatar">👤</div><div class="field"><span class="field-label">昵称</span><input class="field-input" placeholder="请输入" value="小食"><span class="field-unit"></span></div><div class="gender-row"><span class="gender-label">性别</span><div class="gender-options"><div class="gender-option active">
+<div class="body"><div class="container"><div class="account-card"><div class="account-avatar">小</div><div class="account-info"><span class="account-name">小食</span><span class="account-desc">本地账号 · 数据保存在本机</span></div><button class="account-btn logout">退出</button></div><div class="data-actions"><div class="data-btn">导出数据</div><div class="data-btn">清空记录</div><div class="data-btn">隐私政策</div><div class="data-btn danger">删除云端</div></div><div class="card"><div class="avatar">👤</div><div class="field"><span class="field-label">昵称</span><input class="field-input" placeholder="请输入" value="小食"><span class="field-unit"></span></div><div class="gender-row"><span class="gender-label">性别</span><div class="gender-options"><div class="gender-option active">
             男
           </div><div class="gender-option">
             女

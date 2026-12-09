@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   CHAT_HISTORY: 'chatHistory',
   USER_ID: 'userId',
   SESSION: 'session',
+  PRIVACY_AGREED: 'privacyAgreed',
   TODAY_BURNED: 'todayBurned',
   TODAY_WATER: 'todayWater',
   FOOD_CACHE: 'foodRecordsCache',

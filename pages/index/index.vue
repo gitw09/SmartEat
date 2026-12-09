@@ -119,6 +119,9 @@
             </view>
             <view class="record-actions">
               <text class="record-calorie">{{ item.calorie }} 千卡</text>
+              <view class="edit-btn" @tap="openEditRecord(item)">
+                <uni-icons type="compose" size="18" color="#999"></uni-icons>
+              </view>
               <view class="delete-btn" @tap="deleteRecord(item, index)">
                 <uni-icons type="trash" size="18" color="#999"></uni-icons>
               </view>
@@ -157,6 +160,32 @@
       </view>
     </view>
 
+    <!-- 编辑记录弹窗 -->
+    <view class="modal-overlay" v-if="showEditModal" @tap="closeEditModal">
+      <view class="modal-content" @tap.stop>
+        <view class="modal-header">
+          <text class="modal-title">编辑记录</text>
+          <view class="modal-close" @tap="closeEditModal">
+            <uni-icons type="close" size="20" color="#999"></uni-icons>
+          </view>
+        </view>
+        <view class="modal-body">
+          <view class="form-item">
+            <text class="form-label">食物名称</text>
+            <input class="form-input" v-model="editData.name" placeholder="请输入食物名称" />
+          </view>
+          <view class="form-item">
+            <text class="form-label">热量（千卡）</text>
+            <input class="form-input" type="number" v-model="editData.calorie" placeholder="请输入热量值" />
+          </view>
+        </view>
+        <view class="modal-footer">
+          <button class="modal-btn cancel" @tap="closeEditModal">取消</button>
+          <button class="modal-btn confirm" @tap="saveEditRecord">保存</button>
+        </view>
+      </view>
+    </view>
+
     <!-- AI助手悬浮入口 -->
     <view class="ai-fab" @tap="openAiAssistant">
       <view class="ai-fab-glow"></view>
@@ -180,7 +209,7 @@
 import { MAX_IMAGE_BASE64_LENGTH } from '../../common/constants';
 import { getDailyGoal, getStorage, getUserId, getWeightPlan } from '../../common/storage';
 import { buildRecord, formatHM, getErrorMessage, showToast } from '../../common/utils';
-import { addFoodRecord, getRecentFoods, getWeekStats, loadFoodRecords, removeFoodRecord } from '../../common/records';
+import { addFoodRecord, getRecentFoods, getWeekStats, loadFoodRecords, removeFoodRecord, updateFoodRecord } from '../../common/records';
 import { addWaterRecord, loadTodayWater } from '../../common/water-records';
 import { loadTodayExerciseRecords } from '../../common/exercise-records';
 
@@ -204,6 +233,9 @@ export default {
       isRecognizing: false,
       isConfirming: false,
       showConfirmModal: false,
+      showEditModal: false,
+      editTarget: null,
+      editData: { name: '', calorie: '' },
       confirmData: {
         name: '',
         calorie: 0,
@@ -313,7 +345,7 @@ export default {
         const imagePath = res.tempFilePaths[0];
 
         // 将图片转为base64（跨端兼容）
-        const base64 = await this.convertImageToBase64(imagePath);
+        const base64 = await this.prepareImageBase64(imagePath);
 
         if (!base64) {
           uni.hideLoading();
@@ -385,6 +417,49 @@ export default {
       }
     },
     
+    // 上传前先压缩：H5 走 canvas，App/小程序走 uni.compressImage
+    async prepareImageBase64(imagePath) {
+      if (typeof document !== 'undefined' && String(imagePath).startsWith('blob:')) {
+        const compressed = await this.compressInBrowser(imagePath);
+        if (compressed) return compressed;
+      }
+      try {
+        if (typeof uni.compressImage === 'function') {
+          const res = await new Promise((resolve, reject) => {
+            uni.compressImage({ src: imagePath, quality: 70, success: resolve, fail: reject });
+          });
+          if (res && res.tempFilePath) {
+            const next = await this.convertImageToBase64(res.tempFilePath);
+            if (next) return next;
+          }
+        }
+      } catch (e) {
+        console.warn('图片压缩失败，回退原图：', e);
+      }
+      return this.convertImageToBase64(imagePath);
+    },
+    // 浏览器端压缩到长边 1000px、JPEG 质量 0.78
+    compressInBrowser(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const MAX = 1000;
+            const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.78).split(',')[1]);
+          } catch (e) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    },
     // 跨端图片转base64
     convertImageToBase64(imagePath) {
       return new Promise((resolve) => {
@@ -513,6 +588,33 @@ export default {
           }
         }
       });
+    },
+    openEditRecord(item) {
+      this.editTarget = item;
+      this.editData = { name: item.name || '', calorie: item.calorie || '' };
+      this.showEditModal = true;
+    },
+    closeEditModal() {
+      this.showEditModal = false;
+      this.editTarget = null;
+      this.editData = { name: '', calorie: '' };
+    },
+    async saveEditRecord() {
+      if (!this.editTarget) return;
+      const name = (this.editData.name || '').trim();
+      const calorie = parseInt(this.editData.calorie, 10);
+      if (!name) {
+        showToast('请输入食物名称');
+        return;
+      }
+      if (!Number.isFinite(calorie) || calorie <= 0) {
+        showToast('请输入有效热量');
+        return;
+      }
+      await updateFoodRecord(this.editTarget, { name, calorie });
+      this.closeEditModal();
+      await this.loadTodayRecords();
+      showToast('已保存', 'success');
     }
   }
 };
@@ -1251,5 +1353,9 @@ export default {
   box-shadow:
     0 10rpx 24rpx rgba(76, 66, 150, .12),
     inset 0 1rpx 0 rgba(255, 255, 255, .95);
+}
+.edit-btn {
+  padding: 8rpx;
+  margin-right: 6rpx;
 }
 </style>
