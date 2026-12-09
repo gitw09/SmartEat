@@ -1,13 +1,21 @@
 <script>
 	export default {
 		onLaunch: function() {
-			console.log('App Launch')
+			uni.getNetworkType({
+				success: (res) => {
+					if (res.networkType === 'none') {
+						uni.showToast({ title: '当前网络不可用', icon: 'none' })
+					}
+				}
+			})
+			uni.onNetworkStatusChange((res) => {
+				if (!res.isConnected) {
+					uni.showToast({ title: '网络已断开', icon: 'none' })
+				}
+			})
 		},
-		onShow: function() {
-			console.log('App Show')
-		},
-		onHide: function() {
-			console.log('App Hide')
+		onError: function(err) {
+			console.error('[SmartEat] 全局错误：', err)
 		}
 	}
 </script>

@@ -45,7 +45,10 @@
     <view class="plan-section" v-if="todayPlan.length">
       <view class="plan-header">
         <text class="plan-title">今日食谱方案</text>
-        <text class="plan-total">共 {{ planTotalCalorie }} 千卡</text>
+        <view class="plan-header-right">
+          <text class="plan-total">共 {{ planTotalCalorie }} 千卡</text>
+          <view class="plan-clear" @tap="clearTodayPlan">清除</view>
+        </view>
       </view>
       <view class="plan-list">
         <view class="plan-item" v-for="(meal, idx) in todayPlan" :key="idx" @tap="showRecipeDetail(meal)">
@@ -62,6 +65,14 @@
 
     <!-- 筛选栏 -->
     <view class="filter-section" v-if="!todayPlan.length">
+      <view class="search-bar">
+        <uni-icons type="search" size="18" color="#999"></uni-icons>
+        <input class="search-input" v-model="searchKeyword" placeholder="搜索食谱名称或描述" confirm-type="search" />
+        <view class="search-clear" v-if="searchKeyword" @tap="searchKeyword = ''">
+          <uni-icons type="clear" size="16" color="#999"></uni-icons>
+        </view>
+      </view>
+
       <view class="filter-bar">
         <view 
           class="filter-item" 
@@ -119,6 +130,10 @@
         >
           🥬 素食
         </view>
+        <view class="pref-tag reset" @tap="resetPreferences">
+          <uni-icons type="refresh" size="14" color="#999"></uni-icons>
+          重置
+        </view>
       </view>
     </view>
 
@@ -127,37 +142,70 @@
       <view class="recommend-header">
         <text class="recommend-title">为您推荐</text>
         <text class="recommend-hint">符合您 {{ activeTab }} {{ mealBudget[activeTab] }}千卡的需求</text>
+        <view class="custom-recipe-btn" @tap="showCustomModal = true">
+          <uni-icons type="plusempty" size="16" color="#667eea"></uni-icons>
+          自定义
+        </view>
       </view>
       
-      <view class="recipe-card" 
-        v-for="(recipe, index) in filteredAndSortedRecipes" 
-        :key="index" 
-        @tap="showRecipeDetail(recipe)"
-      >
-        <view class="recipe-image">
-          <text class="recipe-emoji">{{ recipe.emoji }}</text>
-          <view class="recipe-tags">
-            <text class="tag" v-if="recipe.highProtein">💪</text>
-            <text class="tag" v-if="recipe.quick">⚡</text>
-            <text class="tag" v-if="recipe.vegetarian">🥬</text>
+      <view class="recipe-empty" v-if="filteredAndSortedRecipes.length === 0">
+        没有符合当前筛选条件的食谱，试试重置筛选
+      </view>
+
+      <template v-else>
+        <view class="recipe-card"
+          v-for="(recipe, index) in filteredAndSortedRecipes"
+          :key="index"
+          @tap="showRecipeDetail(recipe)"
+        >
+          <view class="recipe-image">
+            <text class="recipe-emoji">{{ recipe.emoji }}</text>
+            <view class="recipe-tags">
+              <text class="tag" v-if="recipe.highProtein">💪</text>
+              <text class="tag" v-if="recipe.quick">⚡</text>
+              <text class="tag" v-if="recipe.vegetarian">🥬</text>
+            </view>
+          </view>
+          <view class="recipe-info">
+            <text class="recipe-name">{{ recipe.name }}</text>
+            <text class="recipe-desc">{{ recipe.desc }}</text>
+            <view class="recipe-meta">
+              <text class="recipe-calorie" :class="{ 'match': isCalorieMatch(recipe.calorie) }">
+                🔥 {{ recipe.calorie }} 千卡
+              </text>
+              <text class="recipe-time">⏱️ {{ recipe.time }}分钟</text>
+            </view>
+            <view class="match-indicator" v-if="isCalorieMatch(recipe.calorie)">
+              <text>✨ 完美匹配</text>
+            </view>
+          </view>
+          <view class="recipe-add" @tap.stop="addRecipe(recipe)">
+            <uni-icons type="plus" size="20" color="#667eea"></uni-icons>
           </view>
         </view>
-        <view class="recipe-info">
-          <text class="recipe-name">{{ recipe.name }}</text>
-          <text class="recipe-desc">{{ recipe.desc }}</text>
-          <view class="recipe-meta">
-            <text class="recipe-calorie" :class="{ 'match': isCalorieMatch(recipe.calorie) }">
-              🔥 {{ recipe.calorie }} 千卡
-            </text>
-            <text class="recipe-time">⏱️ {{ recipe.time }}分钟</text>
-          </view>
-          <view class="match-indicator" v-if="isCalorieMatch(recipe.calorie)">
-            <text>✨ 完美匹配</text>
+      </template>
+    </view>
+
+    <!-- 自定义食谱弹窗 -->
+    <view class="modal-overlay" v-if="showCustomModal" @tap="showCustomModal = false">
+      <view class="modal-content customize-modal" @tap.stop>
+        <view class="modal-header">
+          <text class="modal-title">自定义食谱</text>
+          <view class="modal-close" @tap="showCustomModal = false">
+            <uni-icons type="close" size="20" color="#999"></uni-icons>
           </view>
         </view>
-        <view class="recipe-add" @tap.stop="addRecipe(recipe)">
-          <uni-icons type="plus" size="20" color="#667eea"></uni-icons>
+        <view class="modal-body">
+          <view class="form-item">
+            <text class="form-label">食谱名称</text>
+            <input class="form-input" v-model="customRecipe.name" placeholder="例如：清炒时蔬" />
+          </view>
+          <view class="form-item">
+            <text class="form-label">热量（千卡）</text>
+            <input class="form-input" type="number" v-model="customRecipe.calorie" placeholder="请输入热量" />
+          </view>
         </view>
+        <button class="save-personalize-btn" @tap="addCustomRecipe">添加到今日记录</button>
       </view>
     </view>
 
@@ -264,7 +312,10 @@
           </view>
         </view>
         
-        <button class="save-personalize-btn" @tap="savePersonalization">保存设置</button>
+        <view class="modal-footer">
+          <button class="modal-btn ghost" @tap="resetPersonalization">清空</button>
+          <button class="save-personalize-btn" @tap="savePersonalization">保存设置</button>
+        </view>
       </view>
     </view>
 
@@ -310,13 +361,36 @@
 </template>
 
 <script>
+import {
+  getTodayPlan,
+  saveTodayPlan,
+  clearTodayPlan,
+  getUserProfile,
+  saveUserProfile,
+  getUserId
+} from '../../common/storage';
+import {
+  buildRecord,
+  calcDailyCalorie,
+  formatDateCN,
+  getErrorMessage,
+  showToast
+} from '../../common/utils';
+
+import { RECIPES } from '../../common/recipes';
+
 export default {
   data() {
     return {
       activeTab: 'breakfast',
       showDetail: false,
       showPersonalizeModal: false,
+      showCustomModal: false,
       selectedRecipe: null,
+      customRecipe: {
+        name: '',
+        calorie: ''
+      },
       isPersonalized: false,
       userProfile: {
         gender: 'male',
@@ -331,129 +405,9 @@ export default {
         quick: false,
         vegetarian: false
       },
-      todayPlan: [],
-      recipes: {
-        breakfast: [
-          {
-            emoji: '🍳', name: '鸡蛋蔬菜卷', desc: '高蛋白营养均衡', calorie: 280, time: 10,
-            highProtein: true, lowCarb: true, lowFat: false, highFiber: true, quick: true, vegetarian: false,
-            ingredients: ['鸡蛋2个', '菠菜1把', '胡萝卜1根', '全麦卷饼1张'],
-            steps: '1. 鸡蛋打散煎成蛋皮；2. 菠菜焯水切段；3. 胡萝卜切丝炒熟；4. 将食材卷入饼中即可。'
-          },
-          {
-            emoji: '🥣', name: '燕麦粥', desc: '膳食纤维丰富', calorie: 250, time: 15,
-            highProtein: false, lowCarb: false, lowFat: true, highFiber: true, quick: true, vegetarian: true,
-            ingredients: ['燕麦50g', '牛奶200ml', '香蕉1根', '坚果少许'],
-            steps: '1. 燕麦与牛奶混合；2. 小火煮5分钟至浓稠；3. 加入香蕉片和坚果。'
-          },
-          {
-            emoji: '🥗', name: '蔬菜沙拉', desc: '清爽低卡轻盈', calorie: 180, time: 8,
-            highProtein: true, lowCarb: true, lowFat: true, highFiber: true, quick: true, vegetarian: true,
-            ingredients: ['生菜', '番茄', '黄瓜', '鸡胸肉50g', '橄榄油少许'],
-            steps: '1. 蔬菜洗净切块；2. 鸡胸肉煮熟撕成丝；3. 加入橄榄油和沙拉酱拌匀。'
-          },
-          {
-            emoji: '🍞', name: '全麦三明治', desc: '便捷营养早餐', calorie: 320, time: 12,
-            highProtein: true, lowCarb: false, lowFat: false, highFiber: true, quick: true, vegetarian: false,
-            ingredients: ['全麦面包2片', '鸡蛋1个', '生菜', '番茄', '低脂奶酪'],
-            steps: '1. 鸡蛋煎熟；2. 面包依次铺上生菜、番茄、鸡蛋、奶酪；3. 对角切开即可。'
-          },
-          {
-            emoji: '🥚', name: '水煮蛋套餐', desc: '极简高蛋白', calorie: 200, time: 5,
-            highProtein: true, lowCarb: true, lowFat: true, highFiber: false, quick: true, vegetarian: true,
-            ingredients: ['鸡蛋2个', '圣女果5个', '黄瓜半根'],
-            steps: '1. 鸡蛋水煮10分钟；2. 蔬菜洗净切块；3. 摆盘即可。'
-          },
-          {
-            emoji: '🥞', name: '蛋白质煎饼', desc: '健身者最爱', calorie: 350, time: 15,
-            highProtein: true, lowCarb: false, lowFat: false, highFiber: true, quick: false, vegetarian: true,
-            ingredients: ['燕麦30g', '鸡蛋2个', '香蕉1根', '牛奶50ml'],
-            steps: '1. 燕麦加水泡软；2. 加入鸡蛋和牛奶搅拌；3. 平底锅煎至两面金黄。'
-          },
-          {
-            emoji: '🍳', name: '番茄炒蛋', desc: '经典家常菜', calorie: 260, time: 10,
-            highProtein: true, lowCarb: false, lowFat: false, highFiber: false, quick: true, vegetarian: true,
-            ingredients: ['鸡蛋2个', '番茄2个', '葱花少许'],
-            steps: '1. 鸡蛋打散炒熟盛出；2. 番茄切块炒出汁；3. 加入鸡蛋翻炒均匀。'
-          }
-        ],
-        lunch: [
-          {
-            emoji: '🍚', name: '杂粮饭套餐', desc: '均衡营养午餐', calorie: 450, time: 30,
-            highProtein: true, lowCarb: false, lowFat: false, highFiber: true, quick: false, vegetarian: false,
-            ingredients: ['杂粮饭100g', '鸡胸肉100g', '西兰花', '胡萝卜'],
-            steps: '1. 杂粮饭煮熟；2. 鸡胸肉切片煎熟；3. 蔬菜焯水；4. 搭配低脂沙拉酱。'
-          },
-          {
-            emoji: '🥗', name: '鸡胸肉沙拉', desc: '高蛋白低卡午餐', calorie: 380, time: 20,
-            highProtein: true, lowCarb: true, lowFat: true, highFiber: true, quick: false, vegetarian: false,
-            ingredients: ['鸡胸肉150g', '混合生菜', '牛油果1/4个', '樱桃番茄'],
-            steps: '1. 鸡胸肉水煮切块；2. 蔬菜洗净；3. 加入橄榄油和柠檬汁拌匀。'
-          },
-          {
-            emoji: '🍜', name: '荞麦面', desc: '低GI主食', calorie: 420, time: 15,
-            highProtein: true, lowCarb: false, lowFat: false, highFiber: true, quick: true, vegetarian: false,
-            ingredients: ['荞麦面100g', '鸡胸肉80g', '青菜', '菌菇'],
-            steps: '1. 荞麦面煮熟过凉水；2. 鸡胸肉切片炒熟；3. 加入蔬菜和低盐汤料。'
-          },
-          {
-            emoji: '🥘', name: '清蒸鱼套餐', desc: '低脂高蛋白', calorie: 400, time: 25,
-            highProtein: true, lowCarb: true, lowFat: true, highFiber: false, quick: false, vegetarian: false,
-            ingredients: ['鲈鱼1条', '姜丝', '葱', '杂粮饭100g', '清炒时蔬'],
-            steps: '1. 鲈鱼处理干净，铺姜丝葱丝；2. 蒸10分钟；3. 淋上蒸鱼豉油。'
-          },
-          {
-            emoji: '🥩', name: '牛肉蔬菜碗', desc: '补铁高蛋白', calorie: 480, time: 25,
-            highProtein: true, lowCarb: true, lowFat: false, highFiber: true, quick: false, vegetarian: false,
-            ingredients: ['瘦牛肉100g', '糙米饭80g', '西兰花', '胡萝卜', '紫甘蓝'],
-            steps: '1. 牛肉切片煎熟；2. 糙米煮熟；3. 蔬菜焯水；4. 放入碗中拌匀。'
-          },
-          {
-            emoji: '🍲', name: '番茄牛腩面', desc: '浓郁可口', calorie: 520, time: 35,
-            highProtein: true, lowCarb: false, lowFat: false, highFiber: false, quick: false, vegetarian: false,
-            ingredients: ['牛肉100g', '番茄2个', '面条100g', '洋葱', '胡萝卜'],
-            steps: '1. 牛肉切块焯水；2. 番茄切块炒出汁；3. 加入牛肉炖煮30分钟；4. 另煮面条组合。'
-          }
-        ],
-        dinner: [
-          {
-            emoji: '🥦', name: '蔬菜豆腐煲', desc: '清淡低脂晚餐', calorie: 280, time: 20,
-            highProtein: true, lowCarb: true, lowFat: true, highFiber: true, quick: false, vegetarian: true,
-            ingredients: ['嫩豆腐200g', '西兰花', '香菇', '胡萝卜'],
-            steps: '1. 豆腐切块；2. 蔬菜洗净切块；3. 一起放入锅中，加少量水和盐煮熟。'
-          },
-          {
-            emoji: '🍲', name: '冬瓜排骨汤', desc: '清淡营养汤品', calorie: 320, time: 40,
-            highProtein: true, lowCarb: true, lowFat: true, highFiber: false, quick: false, vegetarian: false,
-            ingredients: ['排骨100g', '冬瓜200g', '姜片'],
-            steps: '1. 排骨焯水去血沫；2. 加入姜片和水慢炖30分钟；3. 加入冬瓜再煮10分钟。'
-          },
-          {
-            emoji: '🥚', name: '蒸蛋羹', desc: '易消化高蛋白', calorie: 220, time: 15,
-            highProtein: true, lowCarb: true, lowFat: true, highFiber: false, quick: false, vegetarian: true,
-            ingredients: ['鸡蛋2个', '温水150ml', '虾仁50g'],
-            steps: '1. 鸡蛋打散，加入温水和盐；2. 过筛后蒸10分钟；3. 放上虾仁再蒸2分钟。'
-          },
-          {
-            emoji: '🌮', name: '蔬菜鸡肉卷', desc: '便捷美味', calorie: 350, time: 15,
-            highProtein: true, lowCarb: false, lowFat: false, highFiber: true, quick: true, vegetarian: false,
-            ingredients: ['全麦卷饼1张', '鸡胸肉80g', '生菜', '黄瓜', '酸奶酱'],
-            steps: '1. 鸡胸肉炒熟切丝；2. 卷饼依次铺上食材；3. 卷起即可。'
-          },
-          {
-            emoji: '🥑', name: '牛油果虾仁沙拉', desc: '健康轻食', calorie: 300, time: 12,
-            highProtein: true, lowCarb: true, lowFat: true, highFiber: true, quick: true, vegetarian: false,
-            ingredients: ['虾仁100g', '牛油果1个', '混合生菜', '柠檬汁', '橄榄油'],
-            steps: '1. 虾仁焯熟；2. 牛油果切片；3. 混合生菜铺底，摆上虾仁和牛油果；4. 淋上柠檬汁和橄榄油。'
-          },
-          {
-            emoji: '🍃', name: '蒜蓉西兰花', desc: '简单快手菜', calorie: 180, time: 10,
-            highProtein: false, lowCarb: true, lowFat: true, highFiber: true, quick: true, vegetarian: true,
-            ingredients: ['西兰花1颗', '蒜末', '盐', '橄榄油'],
-            steps: '1. 西兰花切小朵焯水；2. 锅中放油炒香蒜末；3. 加入西兰花翻炒均匀。'
-          }
-        ]
-      }
+      todayPlan: getTodayPlan(),
+      searchKeyword: '',
+      recipes: RECIPES,
     };
   },
   computed: {
@@ -482,9 +436,7 @@ export default {
       return this.todayPlan.reduce((sum, meal) => sum + meal.calorie, 0);
     },
     todayDate() {
-      const now = new Date();
-      const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-      return `${now.getMonth() + 1}月${now.getDate()}日 ${weekDays[now.getDay()]}`;
+      return formatDateCN();
     },
     filteredAndSortedRecipes() {
       const budget = this.mealBudget[this.activeTab];
@@ -499,6 +451,14 @@ export default {
         if (this.preferences.quick && !r.quick) return false;
         return true;
       });
+
+      const keyword = this.searchKeyword.trim().toLowerCase();
+      if (keyword) {
+        filtered = filtered.filter(r =>
+          r.name.toLowerCase().includes(keyword) ||
+          (r.desc || '').toLowerCase().includes(keyword)
+        );
+      }
       
       // 按与预算的匹配度排序
       filtered.sort((a, b) => {
@@ -512,50 +472,57 @@ export default {
   },
   onLoad() {
     this.loadUserProfile();
+    this.todayPlan = getTodayPlan();
+  },
+  onShow() {
+    this.todayPlan = getTodayPlan();
+  },
+  onPullDownRefresh() {
+    this.loadUserProfile();
+    this.todayPlan = getTodayPlan();
+    uni.stopPullDownRefresh();
   },
   methods: {
     calculateDailyTarget() {
-      // Mifflin-St Jeor 公式
-      let bmr;
-      if (this.userProfile.gender === 'male') {
-        bmr = (10 * this.userProfile.weight) + (6.25 * this.userProfile.height) - (5 * this.userProfile.age) + 5;
-      } else {
-        bmr = (10 * this.userProfile.weight) + (6.25 * this.userProfile.height) - (5 * this.userProfile.age) - 161;
-      }
-      
-      // 根据目标调整
-      let target;
-      switch (this.userProfile.goal) {
-        case 'mild':
-          target = bmr * 1.375 - 300; // 温和减脂
-          break;
-        case 'aggressive':
-          target = bmr * 1.375 - 500; // 快速减脂
-          break;
-        default:
-          target = bmr * 1.375; // 维持
-      }
-      
-      return Math.max(Math.round(target), 1200);
+      return calcDailyCalorie(this.userProfile);
     },
     loadUserProfile() {
-      const saved = uni.getStorageSync('userProfile');
-      if (saved) {
-        this.userProfile = JSON.parse(saved);
+      const profile = getUserProfile();
+      if (profile.height || profile.weight || profile.nickname) {
+        this.userProfile = profile;
         this.isPersonalized = true;
       }
     },
     savePersonalization() {
-      uni.setStorageSync('userProfile', JSON.stringify(this.userProfile));
+      if (!this.userProfile.gender || !this.userProfile.age || !this.userProfile.height || !this.userProfile.weight) {
+        showToast('请完整填写身体数据');
+        return;
+      }
+      saveUserProfile({
+        ...this.userProfile,
+        age: Number(this.userProfile.age),
+        height: Number(this.userProfile.height),
+        weight: Number(this.userProfile.weight)
+      });
       this.isPersonalized = true;
       this.showPersonalizeModal = false;
-      uni.showToast({ title: '个性化设置已保存', icon: 'success' });
+      showToast('个性化设置已保存', 'success');
+    },
+    resetPersonalization() {
+      this.userProfile = { gender: 'male', age: 25, height: 170, weight: 65, goal: 'mild' };
+      this.isPersonalized = false;
+      saveUserProfile(this.userProfile);
+      showToast('已清空个性化设置');
     },
     openPersonalizeModal() {
       this.showPersonalizeModal = true;
     },
     togglePref(key) {
       this.preferences[key] = !this.preferences[key];
+    },
+    resetPreferences() {
+      this.preferences = { lowCarb: false, highProtein: false, quick: false, vegetarian: false };
+      this.searchKeyword = '';
     },
     isCalorieMatch(calorie) {
       const budget = this.mealBudget[this.activeTab];
@@ -570,59 +537,99 @@ export default {
         const budget = this.mealBudget[meal];
         const recipes = this.recipes[meal];
         
-        // 找最接近预算的食谱
-        let best = recipes[0];
-        let minDiff = Math.abs(recipes[0].calorie - budget);
-        
-        for (const recipe of recipes) {
-          const diff = Math.abs(recipe.calorie - budget);
-          if (diff < minDiff) {
-            minDiff = diff;
-            best = recipe;
-          }
-        }
+        const matches = recipes.filter(r => Math.abs(r.calorie - budget) <= budget * 0.15);
+        const best = matches.length
+          ? matches[Math.floor(Math.random() * matches.length)]
+          : recipes.reduce((closest, recipe) =>
+              Math.abs(recipe.calorie - budget) < Math.abs(closest.calorie - budget) ? recipe : closest
+            );
         
         plan.push({ ...best, type: mealNames[meal] });
       }
       
       this.todayPlan = plan;
+      saveTodayPlan(plan);
     },
     applyDayPlan() {
       uni.showModal({
         title: '应用食谱方案',
-        content: `确定要将今日食谱方案（共${this.planTotalCalorie}千卡）添加到饮食记录吗？`,
-        success: (res) => {
+        content: `确定要将今日食谱方案（共${this.planTotalCalorie}千卡）添加到饮食记录吗？重复的食谱会自动跳过。`,
+        success: async (res) => {
           if (res.confirm) {
             for (const meal of this.todayPlan) {
-              this.addRecipe(meal);
+              await this.addRecipe(meal, true);
             }
+            clearTodayPlan();
             this.todayPlan = [];
             uni.showToast({ title: '已添加到记录', icon: 'success' });
           }
         }
       });
     },
+    clearTodayPlan() {
+      clearTodayPlan();
+      this.todayPlan = [];
+      showToast('已清除今日方案');
+    },
     showRecipeDetail(recipe) {
       this.selectedRecipe = recipe;
       this.showDetail = true;
     },
-    addRecipe(recipe) {
-      if (!recipe) return;
-      
-      const newRecord = {
+    async addRecipe(recipe, silent = false) {
+      if (!recipe) return false;
+
+      const userId = getUserId();
+      const db = uniCloud.database();
+      try {
+        const existing = await db.collection('food_records')
+          .where({
+            name: recipe.name,
+            calorie: recipe.calorie,
+            userId
+          })
+          .limit(1)
+          .get();
+        if (existing.result.data && existing.result.data.length) {
+          if (!silent) showToast('该食谱已在记录中');
+          return false;
+        }
+      } catch (e) {
+        console.error('查重失败：', e);
+      }
+
+      const newRecord = buildRecord({
         name: recipe.name,
         calorie: recipe.calorie,
         recognizeTime: new Date()
-      };
-      
-      uniCloud.database().collection('food_records').add(newRecord)
-        .then(() => {
-          uni.showToast({ title: '添加成功', icon: 'success' });
-          this.showDetail = false;
-        })
-        .catch(() => {
-          uni.showToast({ title: '添加失败', icon: 'none' });
-        });
+      }, userId);
+
+      try {
+        await db.collection('food_records').add(newRecord);
+        showToast('添加成功', 'success');
+        this.showDetail = false;
+        return true;
+      } catch (err) {
+        console.error('添加失败：', err);
+        showToast(getErrorMessage(err, '添加失败'));
+        return false;
+      }
+    },
+    async addCustomRecipe() {
+      const name = (this.customRecipe.name || '').trim();
+      const calorie = Number(this.customRecipe.calorie);
+      if (!name) {
+        showToast('请输入食谱名称');
+        return;
+      }
+      if (!calorie || calorie <= 0) {
+        showToast('请输入有效热量');
+        return;
+      }
+      const ok = await this.addRecipe({ name, calorie });
+      if (ok) {
+        this.customRecipe = { name: '', calorie: '' };
+        this.showCustomModal = false;
+      }
     }
   }
 };
@@ -829,6 +836,9 @@ export default {
 }
 
 .recommend-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
   margin-bottom: 20rpx;
 }
 .recommend-title {
@@ -1114,5 +1124,78 @@ export default {
   border-radius: 12rpx;
   padding: 25rpx;
   font-size: 30rpx;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 18rpx 22rpx;
+  margin-bottom: 15rpx;
+}
+.search-input {
+  flex: 1;
+  font-size: 26rpx;
+  color: #333;
+}
+.search-clear {
+  padding: 8rpx;
+}
+.pref-tag.reset {
+  color: #999;
+  background: #f5f7fa;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+.recipe-empty {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 60rpx 30rpx;
+  text-align: center;
+  color: #999;
+  font-size: 26rpx;
+}
+.custom-recipe-btn {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 8rpx 16rpx;
+  background: #667eea15;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  color: #667eea;
+}
+.plan-header-right {
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+}
+.plan-clear {
+  font-size: 24rpx;
+  color: #999;
+  padding: 6rpx 12rpx;
+  background: #f5f7fa;
+  border-radius: 16rpx;
+}
+.modal-footer {
+  display: flex;
+  gap: 15rpx;
+  padding: 0 30rpx 30rpx;
+}
+.modal-btn.ghost {
+  flex: 1;
+  padding: 22rpx;
+  border-radius: 12rpx;
+  background: #f5f7fa;
+  color: #666;
+  font-size: 28rpx;
+}
+.modal-footer .save-personalize-btn {
+  flex: 1;
+  margin: 0;
 }
 </style>

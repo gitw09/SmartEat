@@ -1,0 +1,31 @@
+{
+  "bsonType": "object",
+  "required": ["amount", "recordTime", "userId"],
+  "permission": {
+    "read": true,
+    "create": true,
+    "update": true,
+    "delete": true
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "id": {
+      "bsonType": "string",
+      "description": "客户端生成的稳定标识"
+    },
+    "amount": {
+      "bsonType": "int",
+      "description": "饮水量（毫升）"
+    },
+    "recordTime": {
+      "bsonType": "timestamp",
+      "description": "记录时间"
+    },
+    "userId": {
+      "bsonType": "string",
+      "description": "本地生成的用户标识，接入登录后应替换为 auth.uid"
+    }
+  }
+}

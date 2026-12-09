@@ -1,13 +1,15 @@
-' strict';
+'use strict';
+
+let tokenCache = {
+  token: '',
+  expireAt: 0
+};
 
 exports.main = async (event, context) => {
-  console.log('云函数被调用了');
-  console.log('接收到的参数：', JSON.stringify(event).substring(0, 200));
-
   const { imageBase64 } = event;
 
   // 1. 参数验证
-  if (!imageBase64) {
+  if (!imageBase64 || typeof imageBase64 !== 'string') {
     return {
       code: -1,
       msg: '请上传图片',
@@ -15,12 +17,23 @@ exports.main = async (event, context) => {
     };
   }
 
+  if (imageBase64.length > 2 * 1024 * 1024) {
+    return {
+      code: -1,
+      msg: '图片过大，请压缩后重试',
+      data: null
+    };
+  }
+
+  // 兼容带 data URL 前缀的 base64
+  const image = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+
   // 2. 获取百度API配置
   const baiduConfig = require('baidu-config');
   const { API_KEY, SECRET_KEY } = baiduConfig;
 
   // 3. 检查配置是否有效
-  if (!API_KEY || API_KEY === 'YOUR_API_KEY_HERE' || !SECRET_KEY || SECRET_KEY === 'YOUR_SECRET_KEY_HERE') {
+  if (!API_KEY || !SECRET_KEY) {
     return {
       code: -1,
       msg: '请先配置百度API密钥',
@@ -29,42 +42,45 @@ exports.main = async (event, context) => {
   }
 
   try {
-    // 4. 获取access_token
-    const tokenUrl = `https://aip.baidubce.com/oauth/2.0/token?grant_type=client_credentials&client_id=${API_KEY}&client_secret=${SECRET_KEY}`;
-    console.log('正在获取access_token...');
+    // 4. 获取access_token（带缓存，避免每次识别都换取）
+    let accessToken = tokenCache.token;
+    if (!accessToken || Date.now() >= tokenCache.expireAt) {
+      const tokenUrl = `https://aip.baidubce.com/oauth/2.0/token?grant_type=client_credentials&client_id=${API_KEY}&client_secret=${SECRET_KEY}`;
 
-    const tokenResult = await uniCloud.httpclient.request(tokenUrl, {
-      method: 'GET',
-      dataType: 'json'
-    });
+      const tokenResult = await uniCloud.httpclient.request(tokenUrl, {
+        method: 'GET',
+        dataType: 'json'
+      });
 
-    if (tokenResult.status !== 200 || !tokenResult.data.access_token) {
-      console.error('获取token失败：', tokenResult.data);
-      return {
-        code: -1,
-        msg: '获取API访问令牌失败，请检查API密钥是否正确',
-        data: null
+      if (tokenResult.status !== 200 || !tokenResult.data.access_token) {
+        console.error('获取token失败：', tokenResult.data);
+        return {
+          code: -1,
+          msg: '获取API访问令牌失败，请检查API密钥是否正确',
+          data: null
+        };
+      }
+
+      const expiresIn = tokenResult.data.expires_in || 2592000;
+      accessToken = tokenResult.data.access_token;
+      tokenCache = {
+        token: accessToken,
+        expireAt: Date.now() + (expiresIn - 60) * 1000
       };
     }
 
-    const accessToken = tokenResult.data.access_token;
-    console.log('获取token成功');
-
     // 5. 调用百度菜品识别API
     const recognizeUrl = `https://aip.baidubce.com/rest/2.0/image-classify/v2/dish?access_token=${accessToken}`;
-    console.log('正在识别菜品...');
 
     const recognizeResult = await uniCloud.httpclient.request(recognizeUrl, {
       method: 'POST',
       data: {
-        image: imageBase64,
+        image,
         top_num: 5  // 返回前5个结果
       },
       contentType: 'application/x-www-form-urlencoded',
       dataType: 'json'
     });
-
-    console.log('百度API返回：', JSON.stringify(recognizeResult.data).substring(0, 300));
 
     // 6. 处理识别结果
     if (recognizeResult.data.error_code) {
@@ -92,8 +108,6 @@ exports.main = async (event, context) => {
         confidence: parseFloat((topDish.probability || topDish.score || 0) * 100).toFixed(1),
         has_calorie_info: calorie > 0
       };
-
-      console.log('识别成功：', foodData);
 
       return {
         code: 0,
@@ -160,13 +174,11 @@ function getEstimatedCalorie(foodName) {
 
   for (const [key, value] of Object.entries(calorieTable)) {
     if (name.includes(key) || key.includes(name)) {
-      console.log(`根据「${key}」估算热量：${value}千卡/100克`);
       // 返回一个合理的份量热量（约200克）
       return Math.round(value * 2);
     }
   }
 
   // 默认返回中等热量值
-  console.log('未找到匹配食物，使用默认估算热量');
   return 180;
 }

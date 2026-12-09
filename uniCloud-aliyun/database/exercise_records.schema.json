@@ -1,0 +1,55 @@
+{
+  "bsonType": "object",
+  "required": ["name", "calorie", "duration", "recordTime", "userId"],
+  "permission": {
+    "read": true,
+    "create": true,
+    "update": true,
+    "delete": true
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "id": {
+      "bsonType": "string",
+      "description": "客户端生成的稳定标识"
+    },
+    "name": {
+      "bsonType": "string",
+      "description": "运动名称"
+    },
+    "emoji": {
+      "bsonType": "string",
+      "description": "运动图标"
+    },
+    "calorie": {
+      "bsonType": "int",
+      "description": "消耗热量（千卡）"
+    },
+    "duration": {
+      "bsonType": "int",
+      "description": "运动时长（分钟）"
+    },
+    "durationHours": {
+      "bsonType": "double",
+      "description": "运动时长（小时）"
+    },
+    "met": {
+      "bsonType": "double",
+      "description": "运动 MET 值"
+    },
+    "weight": {
+      "bsonType": "double",
+      "description": "记录时使用的体重（kg）"
+    },
+    "recordTime": {
+      "bsonType": "timestamp",
+      "description": "记录时间"
+    },
+    "userId": {
+      "bsonType": "string",
+      "description": "本地生成的用户标识，接入登录后应替换为 auth.uid"
+    }
+  }
+}

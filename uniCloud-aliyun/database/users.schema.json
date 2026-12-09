@@ -1,1 +1,51 @@
-{"bsonType":"object","required":[],"permission":{"read":false,"create":false,"update":false,"delete":false},"properties":{"_id":{"description":"ID，系统自动生成"}}}
+{
+  "bsonType": "object",
+  "required": ["nickname", "userId"],
+  "permission": {
+    "read": true,
+    "create": true,
+    "update": true,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "nickname": {
+      "bsonType": "string",
+      "description": "昵称"
+    },
+    "gender": {
+      "bsonType": "string",
+      "description": "性别：male/female"
+    },
+    "age": {
+      "bsonType": "int",
+      "description": "年龄"
+    },
+    "height": {
+      "bsonType": "double",
+      "description": "身高（cm）"
+    },
+    "weight": {
+      "bsonType": "double",
+      "description": "体重（kg）"
+    },
+    "goalWeight": {
+      "bsonType": "double",
+      "description": "目标体重（kg）"
+    },
+    "goal": {
+      "bsonType": "string",
+      "description": "减脂目标：maintain/mild/aggressive"
+    },
+    "goalType": {
+      "bsonType": "string",
+      "description": "训练目标：cut/bulk/maintain"
+    },
+    "userId": {
+      "bsonType": "string",
+      "description": "本地生成的用户标识，接入登录后应替换为 auth.uid"
+    }
+  }
+}

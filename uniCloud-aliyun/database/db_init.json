@@ -11,6 +11,18 @@
       "permission": { "read": true, "write": true }
     }
   },
+  "exercise_records": {
+    "data": [],
+    "options": {
+      "permission": { "read": true, "write": true }
+    }
+  },
+  "water_records": {
+    "data": [],
+    "options": {
+      "permission": { "read": true, "write": true }
+    }
+  },
   "diet_plans": {
     "data": [],
     "options": {

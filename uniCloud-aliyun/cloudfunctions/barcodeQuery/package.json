@@ -1,0 +1,7 @@
+{
+  "name": "barcodeQuery",
+  "dependencies": {},
+  "extensions": {
+    "uni-cloud-jql": {}
+  }
+}

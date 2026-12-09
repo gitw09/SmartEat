@@ -2,3 +2,9 @@ node_modules/
 unpackage/
 .hbuilderx/
 .DS_Store
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+smarteat-keys.json

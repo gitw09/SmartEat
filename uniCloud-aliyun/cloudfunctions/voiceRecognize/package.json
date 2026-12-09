@@ -1,0 +1,7 @@
+{
+  "name": "voiceRecognize",
+  "dependencies": {},
+  "extensions": {
+    "uni-cloud-jql": {}
+  }
+}

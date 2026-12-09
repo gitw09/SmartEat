@@ -1,0 +1,59 @@
+{
+  "bsonType": "object",
+  "required": ["currentWeight", "targetWeight", "duration", "userId"],
+  "permission": {
+    "read": true,
+    "create": true,
+    "update": true,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "currentWeight": {
+      "bsonType": "double",
+      "description": "当前体重"
+    },
+    "targetWeight": {
+      "bsonType": "double",
+      "description": "目标体重"
+    },
+    "duration": {
+      "bsonType": "int",
+      "description": "计划周期（周）"
+    },
+    "bmr": {
+      "bsonType": "int",
+      "description": "每日摄入目标"
+    },
+    "goalType": {
+      "bsonType": "string",
+      "description": "训练目标：cut/bulk/maintain"
+    },
+    "tdee": {
+      "bsonType": "int",
+      "description": "每日总消耗"
+    },
+    "dailyCalories": {
+      "bsonType": "int",
+      "description": "每日摄入目标"
+    },
+    "calorieRange": {
+      "bsonType": "object",
+      "description": "推荐热量区间"
+    },
+    "macros": {
+      "bsonType": "object",
+      "description": "每日营养素分配"
+    },
+    "startDate": {
+      "bsonType": "timestamp",
+      "description": "计划开始日期"
+    },
+    "userId": {
+      "bsonType": "string",
+      "description": "本地生成的用户标识，接入登录后应替换为 auth.uid"
+    }
+  }
+}

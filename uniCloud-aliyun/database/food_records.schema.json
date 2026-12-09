@@ -1,6 +1,6 @@
 {
   "bsonType": "object",
-  "required": [],
+  "required": ["name", "calorie", "recognizeTime", "userId"],
   "permission": {
     "read": true,
     "create": true,
@@ -11,8 +11,11 @@
     "_id": {
       "description": "ID，系统自动生成"
     },
-    // 这里可以根据你实际的字段，补充你的表结构，下面是示例字段，可按需修改
-    "foodName": {
+    "id": {
+      "bsonType": "string",
+      "description": "客户端生成的稳定标识"
+    },
+    "name": {
       "bsonType": "string",
       "description": "食物名称"
     },
@@ -20,9 +23,69 @@
       "bsonType": "int",
       "description": "热量（千卡）"
     },
-    "createTime": {
+    "caloriePer100g": {
+      "bsonType": "int",
+      "description": "每 100g 热量（千卡）"
+    },
+    "confidence": {
+      "bsonType": "double",
+      "description": "识别置信度"
+    },
+    "source": {
+      "bsonType": "string",
+      "description": "记录来源，扫码记录为 barcode，语音记录为 voice"
+    },
+    "sourceDetail": {
+      "bsonType": "string",
+      "description": "来源明细，例如 barcode、voice 的来源或 baidu-asr、manual-text"
+    },
+    "voiceText": {
+      "bsonType": "string",
+      "description": "语音识别原文"
+    },
+    "items": {
+      "bsonType": "array",
+      "description": "语音记录解析出的食物明细"
+    },
+    "barcode": {
+      "bsonType": "string",
+      "description": "商品条形码"
+    },
+    "grams": {
+      "bsonType": "int",
+      "description": "本次记录的份量（克）"
+    },
+    "servingSize": {
+      "bsonType": "string",
+      "description": "商品规格或份量描述"
+    },
+    "nutrition": {
+      "bsonType": "object",
+      "description": "每 100g 营养成分",
+      "properties": {
+        "protein": { "bsonType": "double", "description": "蛋白质（克）" },
+        "fat": { "bsonType": "double", "description": "脂肪（克）" },
+        "carbs": { "bsonType": "double", "description": "碳水化合物（克）" },
+        "fiber": { "bsonType": "double", "description": "膳食纤维（克）" },
+        "sugar": { "bsonType": "double", "description": "糖（克）" },
+        "sodium": { "bsonType": "double", "description": "钠（毫克）" }
+      }
+    },
+    "imageUrl": {
+      "bsonType": "string",
+      "description": "商品图片地址"
+    },
+    "sourceUrl": {
+      "bsonType": "string",
+      "description": "数据来源页面地址"
+    },
+    "recognizeTime": {
       "bsonType": "timestamp",
-      "description": "记录创建时间"
+      "description": "识别时间"
+    },
+    "userId": {
+      "bsonType": "string",
+      "description": "本地生成的用户标识，接入登录后应替换为 auth.uid"
     }
   }
 }

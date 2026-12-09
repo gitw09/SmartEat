@@ -1,5 +1,21 @@
 <template>
   <view class="container">
+    <view class="account-card">
+      <view class="account-avatar">{{ currentUser ? currentUser.nickname.slice(0, 1) : '👤' }}</view>
+      <view class="account-info">
+        <text class="account-name">{{ currentUser ? currentUser.nickname : '未登录' }}</text>
+        <text class="account-desc">{{ currentUser ? '本地账号 · 数据保存在本机' : '创建本地账号后管理个人数据' }}</text>
+      </view>
+      <button class="account-btn" v-if="!currentUser" @tap="showLoginModal = true">创建账号</button>
+      <button class="account-btn logout" v-else @tap="logoutUser">退出</button>
+    </view>
+
+    <view class="data-actions">
+      <view class="data-btn" @tap="exportData">导出数据</view>
+      <view class="data-btn" @tap="clearLocalData">清空记录</view>
+      <view class="data-btn" @tap="openPrivacy">隐私政策</view>
+    </view>
+
     <view class="card">
       <view class="avatar">👤</view>
       <input class="input" v-model="userInfo.nickname" placeholder="昵称" />
@@ -26,6 +42,16 @@
       <input class="input" v-model="userInfo.height" type="number" placeholder="身高(cm)" />
       <input class="input" v-model="userInfo.weight" type="number" placeholder="体重(kg)" />
       <input class="input" v-model="userInfo.goalWeight" type="number" placeholder="目标体重(kg)" />
+
+      <view class="goal-row">
+        <text class="goal-label">训练目标</text>
+        <picker :range="goalTypeNames" :value="goalTypeIndex" @change="onGoalTypeChange">
+          <view class="picker-input">
+            <text>{{ goalTypeNames[goalTypeIndex] }}</text>
+            <uni-icons type="right" size="18" color="#999999"></uni-icons>
+          </view>
+        </picker>
+      </view>
       
       <!-- BMI和推荐热量显示 -->
       <view class="stats-card" v-if="bmi">
@@ -40,32 +66,72 @@
           <text class="stat-desc">维持当前体重所需</text>
         </view>
         <view class="stat-item">
-          <text class="stat-label">减脂每日目标</text>
-          <text class="stat-value highlight">{{ fatLossCalorie }} 千卡</text>
-          <text class="stat-desc">每周减1斤</text>
+          <text class="stat-label">{{ goalCalorieLabel }}</text>
+          <text class="stat-value highlight">{{ goalCalorie }} 千卡</text>
+          <text class="stat-desc">{{ goalCalorieDesc }}</text>
         </view>
       </view>
       
       <button class="save-btn" @click="saveUserInfo">保存</button>
     </view>
+
+    <view class="modal-overlay" v-if="showLoginModal" @tap="showLoginModal = false">
+      <view class="modal-content" @tap.stop>
+        <view class="modal-header">
+          <text class="modal-title">创建本地账号</text>
+          <view class="modal-close" @tap="showLoginModal = false">
+            <uni-icons type="close" size="20" color="#999"></uni-icons>
+          </view>
+        </view>
+        <view class="modal-body">
+          <input class="input" v-model="loginName" placeholder="请输入昵称" />
+          <text class="login-tip">账号数据先保存在本机，后续接入云同步后可直接升级</text>
+        </view>
+        <button class="save-btn" @tap="createLocalAccount">创建</button>
+      </view>
+    </view>
   </view>
 </template>
 
 <script>
+import { STORAGE_KEYS } from '../../common/constants';
+import { getExportData } from '../../common/records';
+import { getCurrentUser, loginLocal, logout } from '../../common/session';
+import { getUserId, getUserProfile, removeStorage, saveUserProfile } from '../../common/storage';
+import { getErrorMessage, showToast } from '../../common/utils';
+
+const GOAL_TYPES = [
+  { value: 'cut', label: '减脂' },
+  { value: 'bulk', label: '增肌' },
+  { value: 'maintain', label: '维持' }
+];
+
 export default {
   data() {
     return {
+      currentUser: null,
+      showLoginModal: false,
+      loginName: '',
       userInfo: {
         nickname: '',
         gender: '',
         age: '',
         height: '',
         weight: '',
-        goalWeight: ''
+        goalWeight: '',
+        goal: 'mild',
+        goalType: 'maintain'
       }
     };
   },
   computed: {
+    goalTypeNames() {
+      return GOAL_TYPES.map((item) => item.label);
+    },
+    goalTypeIndex() {
+      const index = GOAL_TYPES.findIndex((item) => item.value === this.userInfo.goalType);
+      return Math.max(index, 0);
+    },
     bmi() {
       const height = parseFloat(this.userInfo.height);
       const weight = parseFloat(this.userInfo.weight);
@@ -108,47 +174,131 @@ export default {
       // 假设轻度活动水平（活动系数1.375）
       return Math.round(bmr * 1.375);
     },
-    fatLossCalorie() {
-      // 每周减1斤脂肪需要每天少摄入385千卡
-      return Math.max(this.dailyCalorie - 385, 1200);
+    goalCalorie() {
+      const tdee = this.dailyCalorie;
+      if (!tdee) return 0;
+      if (this.userInfo.goalType === 'cut') return Math.max(tdee - 400, 1200);
+      if (this.userInfo.goalType === 'bulk') return Math.round(tdee * 1.125);
+      return tdee;
+    },
+    goalCalorieLabel() {
+      if (this.userInfo.goalType === 'cut') return '减脂每日目标';
+      if (this.userInfo.goalType === 'bulk') return '增肌每日目标';
+      return '维持每日目标';
+    },
+    goalCalorieDesc() {
+      if (this.userInfo.goalType === 'cut') return 'TDEE - 300~500 千卡';
+      if (this.userInfo.goalType === 'bulk') return 'TDEE + 10%~15%';
+      return '等于每日总消耗 TDEE';
     }
   },
   onLoad() {
+    this.currentUser = getCurrentUser();
+    this.loadUserInfo();
+  },
+  onShow() {
+    this.currentUser = getCurrentUser();
     this.loadUserInfo();
   },
   methods: {
+    onGoalTypeChange(event) {
+      const index = Number(event.detail.value);
+      this.userInfo.goalType = GOAL_TYPES[index].value;
+      if (this.userInfo.goalType === 'cut') {
+        this.userInfo.goal = 'mild';
+      } else {
+        this.userInfo.goal = 'maintain';
+      }
+    },
+    createLocalAccount() {
+      const name = (this.loginName || '').trim();
+      if (!name) {
+        showToast('请输入昵称');
+        return;
+      }
+      this.currentUser = loginLocal(name);
+      this.showLoginModal = false;
+      this.loginName = '';
+      showToast('本地账号已创建', 'success');
+    },
+    logoutUser() {
+      uni.showModal({
+        title: '退出账号',
+        content: '退出后本机饮食记录仍会保留，确定退出吗？',
+        success: (res) => {
+          if (res.confirm) {
+            logout();
+            this.currentUser = null;
+            showToast('已退出');
+          }
+        }
+      });
+    },
+    exportData() {
+      const data = getExportData();
+      uni.setClipboardData({
+        data,
+        success: () => showToast('数据已复制到剪贴板', 'success')
+      });
+    },
+    clearLocalData() {
+      uni.showModal({
+        title: '清空本地记录',
+        content: '将删除本机所有饮食记录和自定义食物，云端数据不受影响。',
+        confirmColor: '#F44336',
+        success: (res) => {
+          if (res.confirm) {
+            removeStorage(STORAGE_KEYS.LOCAL_FOOD_RECORDS);
+            removeStorage(STORAGE_KEYS.CUSTOM_FOODS);
+            showToast('已清空本地数据');
+          }
+        }
+      });
+    },
+    openPrivacy() {
+      uni.navigateTo({ url: '/pages/privacy/privacy' });
+    },
     loadUserInfo() {
+      const local = getUserProfile();
+      this.userInfo = { ...this.userInfo, ...local };
       const db = uniCloud.database();
       db.collection('users').get()
         .then(res => {
           if (res.result.data && res.result.data.length > 0) {
-            this.userInfo = res.result.data[0];
+            this.userInfo = { ...this.userInfo, ...res.result.data[0] };
           }
         })
         .catch(err => {
           console.error('加载用户信息失败：', err);
-          uni.showToast({ title: '加载失败', icon: 'none' });
+          if (!this.userInfo.nickname) {
+            showToast(getErrorMessage(err, '加载失败'));
+          }
         });
     },
     validateForm() {
       if (!this.userInfo.nickname || this.userInfo.nickname.trim() === '') {
-        uni.showToast({ title: '请输入昵称', icon: 'none' });
+        showToast('请输入昵称');
         return false;
       }
       const height = parseFloat(this.userInfo.height);
       const weight = parseFloat(this.userInfo.weight);
       const goalWeight = parseFloat(this.userInfo.goalWeight);
+      const age = parseFloat(this.userInfo.age);
       
+      if (age && (age < 10 || age > 100)) {
+        showToast('年龄请输入10-100岁');
+        return false;
+      }
       if (height && (height < 50 || height > 300)) {
-        uni.showToast({ title: '身高请输入50-300cm', icon: 'none' });
+        showToast('身高请输入50-300cm');
         return false;
       }
       if (weight && (weight < 10 || weight > 500)) {
-        uni.showToast({ title: '体重请输入10-500kg', icon: 'none' });
+        showToast('体重请输入10-500kg');
         return false;
       }
       if (goalWeight && (goalWeight < 10 || goalWeight > 500)) {
-        uni.showToast({ title: '目标体重请输入10-500kg', icon: 'none' });
+        showToast('目标体重请输入10-500kg');
         return false;
       }
       return true;
@@ -158,23 +308,28 @@ export default {
       
       const db = uniCloud.database();
       const collection = db.collection('users');
-      const data = { ...this.userInfo };
+      const { _id, ...data } = this.userInfo;
       
       // 确保数值类型
+      if (data.age) data.age = parseInt(data.age, 10);
       if (data.height) data.height = parseFloat(data.height);
       if (data.weight) data.weight = parseFloat(data.weight);
       if (data.goalWeight) data.goalWeight = parseFloat(data.goalWeight);
+      data.userId = getUserId();
+
+      saveUserProfile(data);
+      uni.setStorageSync('dailyGoal', String(this.goalCalorie || this.dailyCalorie));
       
-      const action = this.userInfo._id
-        ? collection.doc(this.userInfo._id).update(data)
+      const action = _id
+        ? collection.doc(_id).update(data)
         : collection.add(data);
       
       action.then(() => {
-          uni.showToast({ title: '保存成功' });
+          showToast('保存成功', 'success');
         })
         .catch(err => {
           console.error('保存失败：', err);
-          uni.showToast({ title: '保存失败', icon: 'none' });
+          showToast('云端不可用，已保存到本地');
         });
     }
   }
@@ -241,6 +396,149 @@ export default {
   border-color: #667eea;
   background: rgba(102, 126, 234, 0.1);
   color: #667eea;
+}
+
+.goal-row {
+  margin-bottom: 20rpx;
+}
+.goal-label {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+.picker-input {
+  min-height: 76rpx;
+  padding: 20rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 28rpx;
+  color: #333;
+}
+.goal-options {
+  display: flex;
+  gap: 12rpx;
+}
+.goal-option {
+  flex: 1;
+  padding: 18rpx;
+  text-align: center;
+  background: #f5f7fa;
+  border-radius: 10rpx;
+  font-size: 26rpx;
+  color: #666;
+}
+.goal-option.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+
+.account-card {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+.account-avatar {
+  width: 90rpx;
+  height: 90rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-size: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.account-info {
+  flex: 1;
+  min-width: 0;
+}
+.account-name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+.account-desc {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 6rpx;
+}
+.account-btn {
+  padding: 14rpx 24rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-radius: 24rpx;
+  font-size: 24rpx;
+}
+.account-btn.logout {
+  background: #f5f7fa;
+  color: #666;
+}
+.data-actions {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 25rpx;
+}
+.data-btn {
+  flex: 1;
+  padding: 18rpx 10rpx;
+  background: #fff;
+  border-radius: 14rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #667eea;
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-content {
+  width: 85%;
+  max-width: 600rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.modal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+.modal-close {
+  padding: 10rpx;
+}
+.modal-body {
+  padding: 30rpx;
+}
+.login-tip {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+  line-height: 1.7;
 }
 
 /* 统计卡片 */

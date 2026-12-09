@@ -10,31 +10,118 @@
       <view class="progress-bar">
         <view class="progress-fill" :style="{ width: progress + '%', background: progressColor }"></view>
       </view>
-      <view class="progress-tip" v-if="progress >= 100">🎉 已完成今日目标！</view>
+      <view class="progress-tip" :style="{ color: progress >= 100 ? '#FFE082' : '#fff' }">
+        {{ progressTip }}
+      </view>
+      <view class="net-calorie" v-if="todayBurned > 0">
+        运动消耗 {{ todayBurned }} 千卡，今日净摄入 {{ netCalorie }} 千卡
+      </view>
+    </view>
+
+    <view class="week-stats">
+      <view class="week-stat">
+        <text class="week-value">{{ weekStats.totalCalorie }}</text>
+        <text class="week-label">本周摄入</text>
+      </view>
+      <view class="week-stat">
+        <text class="week-value">{{ weekStats.activeDays }}</text>
+        <text class="week-label">记录天数</text>
+      </view>
+      <view class="week-stat">
+        <text class="week-value">{{ weekStats.count }}</text>
+        <text class="week-label">记录次数</text>
+      </view>
+    </view>
+
+    <view
+      class="plan-card"
+      v-if="planSummary"
+      :class="'plan-' + planSummary.goalType"
+      @tap="openPlan"
+    >
+      <view class="plan-card-header">
+        <text class="plan-card-title">{{ planSummary.label }}</text>
+        <uni-icons type="right" size="18" color="#999999"></uni-icons>
+      </view>
+      <text class="plan-card-calorie">{{ planSummary.dailyCalories }} 千卡 / 日</text>
+      <text class="plan-card-macros" v-if="planSummary.macros">
+        蛋白 {{ planSummary.macros.proteinGrams }}g · 碳水 {{ planSummary.macros.carbsGrams }}g · 脂肪 {{ planSummary.macros.fatGrams }}g
+      </text>
+    </view>
+
+    <view class="water-card">
+      <view class="water-header">
+        <view>
+          <text class="water-title">今日饮水</text>
+          <text class="water-total">{{ todayWater }} ml</text>
+        </view>
+        <view class="water-history" @tap="openWaterHistory">
+          历史
+          <uni-icons type="right" size="14" color="#0288D1"></uni-icons>
+        </view>
+      </view>
+      <view class="water-actions">
+        <view class="water-btn" v-for="amount in [200, 300, 500]" :key="amount" @tap="addWater(amount)">
+          +{{ amount }}ml
+        </view>
+      </view>
     </view>
 
     <!-- 拍照识别按钮（用户点击触发） -->
-    <button class="scan-btn" @tap="chooseImage">
+    <button class="scan-btn" :class="{ disabled: isRecognizing }" :disabled="isRecognizing" @tap="chooseImage">
       <uni-icons type="camera" size="20" color="#fff"></uni-icons>
-      拍照识别食物热量
+      {{ isRecognizing ? '识别中...' : '拍照识别食物热量' }}
     </button>
+
+    <view class="action-row">
+      <button class="kb-btn" @tap="openKnowledgeBase">
+        <uni-icons type="list" size="20" color="#667eea"></uni-icons>
+        知识库
+      </button>
+      <button class="kb-btn barcode" @tap="openBarcodeScan">
+        <uni-icons type="scan" size="20" color="#4CAF50"></uni-icons>
+        扫码记食
+      </button>
+      <button class="kb-btn voice" @tap="openVoiceRecord">
+        <uni-icons type="mic" size="20" color="#FF7043"></uni-icons>
+        语音记食
+      </button>
+    </view>
+
+    <!-- 快捷记录 -->
+    <view class="quick-card" v-if="quickFoods.length">
+      <text class="record-title">快捷记录</text>
+      <view class="quick-list">
+        <view class="quick-item" v-for="(food, index) in quickFoods" :key="'quick-' + index" @tap="quickAdd(food)">
+          <view class="quick-info">
+            <text class="quick-name">{{ food.name }}</text>
+            <text class="quick-cal">{{ food.calorie }} 千卡</text>
+          </view>
+          <uni-icons type="plusempty" size="18" color="#667eea"></uni-icons>
+        </view>
+      </view>
+    </view>
 
     <!-- 最近记录 -->
     <view class="record-card">
       <text class="record-title">最近记录</text>
-      <view class="record-empty" v-if="foodRecords.length === 0">
+      <view class="record-empty" v-if="loading">正在加载记录...</view>
+      <view class="record-empty" v-else-if="foodRecords.length === 0">
         暂无记录，点击上方按钮开始识别
       </view>
       <view class="record-list" v-else>
-        <view class="record-item" v-for="(item, index) in foodRecords" :key="item._id || index">
-          <view class="record-info">
-            <text class="record-name">{{ item.name }}</text>
-            <text class="record-time">{{ formatTime(item.recognizeTime) }}</text>
-          </view>
-          <view class="record-actions">
-            <text class="record-calorie">{{ item.calorie }} 千卡</text>
-            <view class="delete-btn" @tap="deleteRecord(item, index)">
-              <uni-icons type="trash" size="18" color="#999"></uni-icons>
+        <view class="record-group" v-for="(group, gi) in recordGroups" :key="'group-' + gi">
+          <text class="record-group-label">{{ group.label }}</text>
+          <view class="record-item" v-for="(item, index) in group.items" :key="item.id || item._id || index">
+            <view class="record-info">
+              <text class="record-name">{{ item.name }}</text>
+              <text class="record-time">{{ formatTime(item.recognizeTime) }}</text>
+            </view>
+            <view class="record-actions">
+              <text class="record-calorie">{{ item.calorie }} 千卡</text>
+              <view class="delete-btn" @tap="deleteRecord(item, index)">
+                <uni-icons type="trash" size="18" color="#999"></uni-icons>
+              </view>
             </view>
           </view>
         </view>
@@ -90,12 +177,32 @@
 </template>
 
 <script>
+import { MAX_IMAGE_BASE64_LENGTH } from '../../common/constants';
+import { getDailyGoal, getStorage, getUserId, getWeightPlan } from '../../common/storage';
+import { buildRecord, formatHM, getErrorMessage, showToast } from '../../common/utils';
+import { addFoodRecord, getRecentFoods, getWeekStats, loadFoodRecords, removeFoodRecord } from '../../common/records';
+import { addWaterRecord, loadTodayWater } from '../../common/water-records';
+import { loadTodayExerciseRecords } from '../../common/exercise-records';
+
 export default {
   data() {
     return {
       todayCalorie: 0,
-      dailyGoal: 1800,
+      dailyGoal: getDailyGoal(),
       foodRecords: [],
+      quickFoods: [],
+      weekStats: {
+        totalCalorie: 0,
+        activeDays: 0,
+        count: 0
+      },
+      planSummary: null,
+      todayBurned: getStorage('todayBurned') || 0,
+      todayWater: getStorage('todayWater') || 0,
+      addingWater: false,
+      loading: true,
+      isRecognizing: false,
+      isConfirming: false,
       showConfirmModal: false,
       confirmData: {
         name: '',
@@ -106,7 +213,25 @@ export default {
   },
   computed: {
     progress() {
-      return Math.min((this.todayCalorie / this.dailyGoal) * 100, 100);
+      return Math.min((this.netCalorie / this.dailyGoal) * 100, 100);
+    },
+    netCalorie() {
+      return Math.max(this.todayCalorie - (this.todayBurned || 0), 0);
+    },
+    progressTip() {
+      if (this.progress >= 100) return '🎉 已超额，注意控制摄入';
+      if (this.progress >= 80) return '接近目标，注意控制摄入';
+      if (this.progress >= 60) return '进度良好，继续保持';
+      return '今日目标：' + this.dailyGoal + ' 千卡';
+    },
+    recordGroups() {
+      const groups = {};
+      this.foodRecords.forEach(item => {
+        const hour = formatHM(item.recognizeTime).slice(0, 2) + '点';
+        if (!groups[hour]) groups[hour] = [];
+        groups[hour].push(item);
+      });
+      return Object.keys(groups).map(label => ({ label, items: groups[label] }));
     },
     progressColor() {
       if (this.progress < 60) return '#4CAF50';
@@ -116,33 +241,67 @@ export default {
   },
   onLoad() {
     this.loadTodayRecords();
+    this.loadPlanSummary();
+    this.loadWaterSummary();
+    this.loadExerciseSummary();
+    uni.$on('local-records-updated', this.loadTodayRecords);
+  },
+  onShow() {
+    this.todayBurned = getStorage('todayBurned') || 0;
+    this.todayWater = getStorage('todayWater') || 0;
+    this.loadTodayRecords();
+    this.loadPlanSummary();
+    this.loadWaterSummary();
+    this.loadExerciseSummary();
+  },
+  onPullDownRefresh() {
+    Promise.all([
+      this.loadTodayRecords(),
+      this.loadWaterSummary(),
+      this.loadExerciseSummary()
+    ]).finally(() => uni.stopPullDownRefresh());
+  },
+  onUnload() {
+    uni.$off('local-records-updated', this.loadTodayRecords);
   },
   methods: {
     async loadTodayRecords() {
+      this.foodRecords = await loadFoodRecords();
+      this.todayCalorie = this.foodRecords.reduce((sum, item) => sum + (item.calorie || 0), 0);
+      this.quickFoods = getRecentFoods(6);
+      this.weekStats = getWeekStats();
+      this.loading = false;
+    },
+    async loadWaterSummary() {
+      const data = await loadTodayWater();
+      this.todayWater = data.total;
+    },
+    async loadExerciseSummary() {
+      const data = await loadTodayExerciseRecords();
+      this.todayBurned = data.total;
+    },
+    async addWater(amount) {
+      if (this.addingWater) return;
+      this.addingWater = true;
       try {
-        const db = uniCloud.database();
-        const now = new Date();
-        const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-        
-        const res = await db.collection('food_records')
-          .where(`recognizeTime >= "${startOfDay}"`)
-          .orderBy('recognizeTime', 'desc')
-          .get();
-        
-        if (res.result.data) {
-          this.foodRecords = res.result.data;
-          this.todayCalorie = this.foodRecords.reduce((sum, item) => sum + (item.calorie || 0), 0);
-        }
+        await addWaterRecord(amount);
+        await this.loadWaterSummary();
+        showToast(`已记录 ${amount}ml`, 'success');
       } catch (err) {
-        console.error('加载记录失败：', err);
+        showToast(getErrorMessage(err, '饮水记录失败'));
+      } finally {
+        this.addingWater = false;
       }
     },
+    openWaterHistory() {
+      uni.navigateTo({ url: '/pages/water/water' });
+    },
     formatTime(dateStr) {
-      if (!dateStr) return '';
-      const date = new Date(dateStr);
-      return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+      return formatHM(dateStr);
     },
     async chooseImage() {
+      if (this.isRecognizing) return;
+      this.isRecognizing = true;
       try {
         uni.showLoading({ title: "正在识别..." });
 
@@ -153,15 +312,19 @@ export default {
         });
 
         const imagePath = res.tempFilePaths[0];
-        console.log('图片路径:', imagePath);
-        
+
         // 将图片转为base64（跨端兼容）
         const base64 = await this.convertImageToBase64(imagePath);
-        console.log('图片Base64长度:', base64?.length || 0);
 
         if (!base64) {
           uni.hideLoading();
           uni.showToast({ title: '图片处理失败', icon: 'none' });
+          return;
+        }
+
+        if (base64.length > MAX_IMAGE_BASE64_LENGTH) {
+          uni.hideLoading();
+          uni.showToast({ title: '图片过大，请重新选择', icon: 'none' });
           return;
         }
 
@@ -173,7 +336,6 @@ export default {
         });
 
         uni.hideLoading();
-        console.log('云函数返回:', JSON.stringify(cloudRes));
 
         if (cloudRes.result && cloudRes.result.code === 0) {
           const data = cloudRes.result.data;
@@ -184,7 +346,7 @@ export default {
           };
           this.showConfirmModal = true;
         } else {
-          const errorMsg = cloudRes.result?.msg || '未知错误';
+          const errorMsg = getErrorMessage(cloudRes.result, '未知错误');
           console.error('识别失败:', errorMsg);
           
           // 如果云函数调用失败，提供手动输入选项
@@ -204,11 +366,12 @@ export default {
       } catch (err) {
         uni.hideLoading();
         console.error("错误详情：", err);
+        const detail = getErrorMessage(err, '无法连接到识别服务');
         
         // 网络错误或云函数未部署时的容错处理
         uni.showModal({
           title: '操作失败',
-          content: '无法连接到识别服务，可能是云函数未部署或网络问题。\n\n是否手动输入食物信息？',
+          content: detail + '\n\n是否手动输入食物信息？',
           confirmText: '手动输入',
           cancelText: '取消',
           success: (modalRes) => {
@@ -218,6 +381,8 @@ export default {
             }
           }
         });
+      } finally {
+        this.isRecognizing = false;
       }
     },
     
@@ -265,14 +430,55 @@ export default {
         }
       });
     },
+    loadPlanSummary() {
+      const plan = getWeightPlan();
+      if (!plan || (!plan.dailyCalories && !plan.bmr)) {
+        this.planSummary = null;
+        return;
+      }
+      const goalType = plan.goalType || 'maintain';
+      const labels = {
+        cut: '减脂计划',
+        bulk: '增肌计划',
+        maintain: '维持计划'
+      };
+      this.planSummary = {
+        goalType,
+        label: labels[goalType] || '训练计划',
+        dailyCalories: plan.dailyCalories || plan.bmr,
+        macros: plan.macros || null
+      };
+    },
+    openPlan() {
+      uni.switchTab({ url: '/pages/plan/plan' });
+    },
     openAiAssistant() {
       uni.navigateTo({ url: '/pages/ai-assistant/ai-assistant' });
+    },
+    openKnowledgeBase() {
+      uni.navigateTo({ url: '/pages/knowledge/knowledge' });
+    },
+    openBarcodeScan() {
+      uni.navigateTo({ url: '/pages/barcode/barcode' });
+    },
+    openVoiceRecord() {
+      uni.navigateTo({ url: '/pages/voice/voice' });
+    },
+    quickAdd(food) {
+      addFoodRecord({
+        name: food.name,
+        calorie: food.calorie,
+        recognizeTime: new Date(),
+        userId: getUserId(),
+        source: 'quick'
+      }).then(() => this.loadTodayRecords());
     },
     closeModal() {
       this.showConfirmModal = false;
       this.confirmData = { name: '', calorie: 0, confidence: 0 };
     },
     async confirmRecord() {
+      if (this.isConfirming) return;
       if (!this.confirmData.name || this.confirmData.name.trim() === '') {
         uni.showToast({ title: '请输入食物名称', icon: 'none' });
         return;
@@ -282,43 +488,29 @@ export default {
         return;
       }
 
-      const newRecord = {
+      const newRecord = buildRecord({
         name: this.confirmData.name.trim(),
-        calorie: parseInt(this.confirmData.calorie),
+        calorie: parseInt(this.confirmData.calorie, 10),
         confidence: this.confirmData.confidence,
         recognizeTime: new Date()
-      };
+      }, getUserId());
 
-      try {
-        const db = uniCloud.database();
-        await db.collection('food_records').add(newRecord);
-        
-        this.foodRecords.unshift(newRecord);
-        this.todayCalorie += newRecord.calorie;
-        this.closeModal();
-        uni.showToast({ title: '添加成功！', icon: 'success' });
-      } catch (err) {
-        console.error('保存失败：', err);
-        uni.showToast({ title: '保存失败', icon: 'none' });
-      }
+      this.isConfirming = true;
+      await addFoodRecord(newRecord);
+      this.loadTodayRecords();
+      this.closeModal();
+      showToast('已添加', 'success');
+      this.isConfirming = false;
     },
     async deleteRecord(item, index) {
       uni.showModal({
         title: '确认删除',
         content: `确定要删除「${item.name}」吗？`,
         success: async (res) => {
-          if (res.confirm && item._id) {
-            try {
-              const db = uniCloud.database();
-              await db.collection('food_records').doc(item._id).remove();
-              
-              this.todayCalorie -= item.calorie || 0;
-              this.foodRecords.splice(index, 1);
-              uni.showToast({ title: '删除成功', icon: 'success' });
-            } catch (err) {
-              console.error('删除失败：', err);
-              uni.showToast({ title: '删除失败', icon: 'none' });
-            }
+          if (res.confirm) {
+            await removeFoodRecord(item);
+            this.loadTodayRecords();
+            showToast('删除成功', 'success');
           }
         }
       });
@@ -375,6 +567,123 @@ export default {
   text-align: center;
   animation: bounce 0.6s ease;
 }
+.net-calorie {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #fff;
+  opacity: 0.9;
+  text-align: center;
+}
+.week-stats {
+  display: flex;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 25rpx 10rpx;
+  margin-bottom: 25rpx;
+}
+.week-stat {
+  flex: 1;
+  text-align: center;
+}
+.week-value {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #667eea;
+}
+.week-label {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 6rpx;
+}
+.plan-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 25rpx;
+  border-left: 8rpx solid #667eea;
+}
+.plan-card.plan-cut {
+  border-left-color: #4caf50;
+}
+.plan-card.plan-bulk {
+  border-left-color: #ff7043;
+}
+.plan-card.plan-maintain {
+  border-left-color: #667eea;
+}
+.plan-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.plan-card-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+}
+.plan-card-calorie {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #667eea;
+}
+.plan-card-macros {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  color: #999999;
+}
+.water-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 25rpx;
+  border-left: 8rpx solid #29b6f6;
+}
+.water-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.water-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+}
+.water-total {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 42rpx;
+  font-weight: 800;
+  color: #0288d1;
+}
+.water-history {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  padding: 10rpx 16rpx;
+  background: #eef8ff;
+  border-radius: 14rpx;
+  color: #0288d1;
+  font-size: 23rpx;
+}
+.water-actions {
+  margin-top: 22rpx;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14rpx;
+}
+.water-btn {
+  padding: 20rpx 8rpx;
+  background: #eef8ff;
+  border-radius: 12rpx;
+  text-align: center;
+  color: #0288d1;
+  font-size: 26rpx;
+  font-weight: 600;
+}
 @keyframes bounce {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.05); }
@@ -396,6 +705,69 @@ export default {
 }
 .scan-btn:active {
   transform: scale(0.98);
+}
+.scan-btn.disabled {
+  opacity: 0.7;
+  pointer-events: none;
+}
+.kb-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  flex: 1;
+  padding: 24rpx;
+  background: #fff;
+  border: 1rpx solid #667eea30;
+  border-radius: 16rpx;
+  color: #667eea;
+  font-size: 28rpx;
+}
+.kb-btn.barcode {
+  border-color: #4CAF5030;
+  color: #4CAF50;
+}
+.kb-btn.voice {
+  border-color: #FF704330;
+  color: #FF7043;
+}
+.action-row {
+  display: flex;
+  gap: 15rpx;
+  margin-bottom: 30rpx;
+}
+.quick-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+}
+.quick-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15rpx;
+}
+.quick-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 20rpx;
+  background: #f5f7fa;
+  border-radius: 16rpx;
+}
+.quick-info {
+  display: flex;
+  flex-direction: column;
+}
+.quick-name {
+  font-size: 26rpx;
+  color: #333;
+}
+.quick-cal {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 4rpx;
 }
 
 .record-card {
@@ -422,6 +794,15 @@ export default {
 .record-list {
   max-height: 450rpx;
   overflow-y: auto;
+}
+.record-group {
+  margin-bottom: 20rpx;
+}
+.record-group-label {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 10rpx;
 }
 .record-item {
   display: flex;

@@ -19,11 +19,19 @@
         <text class="stat-badge">BMI {{ userStats.bmi }}</text>
         <text class="stat-badge">{{ userStats.dailyTarget }}千卡/天</text>
       </view>
+      <view class="reset-btn" @tap="resetChat">
+        <uni-icons type="refresh" size="18" color="#fff"></uni-icons>
+      </view>
     </view>
 
     <!-- 聊天消息区域 -->
     <scroll-view class="chat-area" scroll-y :scroll-top="scrollTop" :scroll-into-view="scrollToView">
       <view class="messages">
+        <view class="profile-hint" v-if="!userProfile" @tap="goProfile">
+          <uni-icons type="person" size="16" color="#667eea"></uni-icons>
+          <text>完善身体数据，获取更精准的建议</text>
+        </view>
+
         <!-- 欢迎消息 -->
         <view class="message ai-message">
           <view class="msg-avatar ai-avatar">
@@ -51,6 +59,7 @@
           <view class="message user-message" v-if="msg.role === 'user'">
             <view class="msg-bubble user-bubble">
               <text>{{ msg.content }}</text>
+              <text class="msg-time" v-if="msg.time">{{ msg.time }}</text>
             </view>
             <view class="msg-avatar user-avatar">👤</view>
           </view>
@@ -65,6 +74,7 @@
           </view>
         </view>
             <view class="msg-bubble ai-bubble">
+              <text class="msg-time" v-if="msg.time">{{ msg.time }}</text>
               <!-- 文字回复 -->
               <text class="ai-text" v-if="msg.text">{{ msg.text }}</text>
               
@@ -163,7 +173,7 @@
           confirm-type="send"
           @confirm="sendMessage"
         />
-        <view class="send-btn" @tap="sendMessage" v-if="inputText.trim()">
+        <view class="send-btn" :class="{ disabled: isProcessing }" @tap="sendMessage" v-if="inputText.trim()">
           <uni-icons type="paperplane-filled" size="22" color="#667eea"></uni-icons>
         </view>
       </view>
@@ -172,6 +182,10 @@
 </template>
 
 <script>
+import { AI_RECIPES } from '../../common/constants';
+import { getChatHistory, getUserId, getUserProfile, saveChatHistory } from '../../common/storage';
+import { buildRecord, formatHM, randomItem, showToast } from '../../common/utils';
+
 export default {
   data() {
     return {
@@ -182,28 +196,7 @@ export default {
       messages: [],
       isProcessing: false,
       // 食谱数据池
-      allRecipes: [
-        { emoji: '🍳', name: '鸡蛋蔬菜卷', calorie: 280, label: 'breakfast' },
-        { emoji: '🥣', name: '燕麦粥', calorie: 250, label: 'breakfast' },
-        { emoji: '🥗', name: '鸡胸肉沙拉', calorie: 180, label: 'breakfast' },
-        { emoji: '🍞', name: '全麦三明治', calorie: 320, label: 'breakfast' },
-        { emoji: '🥚', name: '水煮蛋套餐', calorie: 200, label: 'breakfast' },
-        { emoji: '🥞', name: '蛋白质煎饼', calorie: 350, label: 'breakfast' },
-        { emoji: '🍳', name: '番茄炒蛋', calorie: 260, label: 'breakfast' },
-        { emoji: '🍚', name: '杂粮饭套餐', calorie: 450, label: 'lunch' },
-        { emoji: '🐟', name: '清蒸鱼套餐', calorie: 400, label: 'lunch' },
-        { emoji: '🍜', name: '荞麦面', calorie: 420, label: 'lunch' },
-        { emoji: '🥩', name: '牛肉蔬菜碗', calorie: 480, label: 'lunch' },
-        { emoji: '🍲', name: '番茄牛腩面', calorie: 520, label: 'lunch' },
-        { emoji: '🥦', name: '蔬菜豆腐煲', calorie: 280, label: 'dinner' },
-        { emoji: '🍲', name: '冬瓜排骨汤', calorie: 320, label: 'dinner' },
-        { emoji: '🥑', name: '牛油果虾仁沙拉', calorie: 300, label: 'dinner' },
-        { emoji: '🌮', name: '蔬菜鸡肉卷', calorie: 350, label: 'dinner' },
-        { emoji: '🥚', name: '蒸蛋羹', calorie: 220, label: 'dinner' },
-        { emoji: '🍃', name: '蒜蓉西兰花', calorie: 180, label: 'dinner' },
-        { emoji: '🍲', name: '紫菜蛋花汤', calorie: 90, label: 'dinner' },
-        { emoji: '🍚', name: '糙米饭', calorie: 150, label: 'dinner' }
-      ]
+      allRecipes: AI_RECIPES,
     };
   },
   computed: {
@@ -224,13 +217,15 @@ export default {
     }
   },
   onLoad() {
-    const saved = uni.getStorageSync('userProfile');
-    if (saved) {
-      this.userProfile = JSON.parse(saved);
+    const saved = getUserProfile();
+    if (saved.nickname || saved.height || saved.weight) {
+      this.userProfile = saved;
     }
+    this.messages = getChatHistory().filter(msg => !msg.typing);
   },
   methods: {
     quickAsk(question) {
+      if (this.isProcessing) return;
       this.inputText = question;
       this.sendMessage();
     },
@@ -243,7 +238,8 @@ export default {
       this.inputText = '';
 
       // 添加用户消息
-      this.messages.push({ role: 'user', content: text });
+      this.messages.push({ role: 'user', content: text, time: formatHM(new Date()) });
+      this.saveMessages();
 
       // 添加打字中状态
       this.messages.push({ role: 'ai', typing: true });
@@ -257,7 +253,9 @@ export default {
 
       // 生成AI回复
       const response = this.generateResponse(text);
+      response.time = formatHM(new Date());
       this.messages.push(response);
+      this.saveMessages();
       
       this.scrollToBottom();
       this.isProcessing = false;
@@ -265,6 +263,14 @@ export default {
 
     generateResponse(text) {
       const q = text.toLowerCase();
+
+      if (!this.userProfile && (q.includes('分析') || q.includes('适合'))) {
+        return {
+          role: 'ai',
+          text: '请先到“我的”页面填写性别、年龄、身高、体重，我才能给出更准确的分析。',
+          time: formatHM(new Date())
+        };
+      }
 
       // 一周食谱方案
       if (q.includes('一周') || q.includes('周食谱') || q.includes('七天')) {
@@ -469,26 +475,9 @@ export default {
 
     pickBestRecipe(label, target) {
       const candidates = this.allRecipes.filter(r => r.label === label);
-      let best = candidates[0];
-      let minDiff = Math.abs(candidates[0].calorie - target);
-      const used = [];
-      
-      for (const recipe of candidates) {
-        if (used.includes(recipe.name)) continue;
-        const diff = Math.abs(recipe.calorie - target);
-        if (diff < minDiff) {
-          minDiff = diff;
-          best = recipe;
-        }
-      }
-
-      // 引入一些变化，避免重复
-      if (Math.random() > 0.6 && candidates.length > 2) {
-        const alt = candidates.filter(c => c.name !== best.name);
-        best = alt[Math.floor(Math.random() * alt.length)];
-      }
-      
-      return best;
+      const matches = candidates.filter(r => Math.abs(r.calorie - target) <= target * 0.15);
+      const pool = matches.length ? matches : candidates;
+      return randomItem(pool) || candidates[0];
     },
 
     handleAction(action) {
@@ -530,17 +519,32 @@ export default {
       let count = 0;
       for (const meal of lastMsg.planCard.meals) {
         try {
-          await uniCloud.database().collection('food_records').add({
+          await uniCloud.database().collection('food_records').add(buildRecord({
             name: meal.name,
             calorie: meal.calorie,
             recognizeTime: new Date()
-          });
+          }, getUserId()));
           count++;
         } catch (e) {
           console.error('添加失败:', e);
         }
       }
-      uni.showToast({ title: `已添加${count}条记录`, icon: 'success' });
+      uni.$emit('records-updated');
+      showToast(`已添加${count}条记录`, 'success');
+    },
+
+    saveMessages() {
+      saveChatHistory(this.messages);
+    },
+
+    resetChat() {
+      this.messages = [];
+      saveChatHistory([]);
+      showToast('对话已重置');
+    },
+
+    goProfile() {
+      uni.switchTab({ url: '/pages/user/user' });
     },
 
     scrollToBottom() {
@@ -993,5 +997,40 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.send-btn.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.reset-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.profile-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 18rpx;
+  background: #667eea12;
+  border-radius: 12rpx;
+  color: #667eea;
+  font-size: 24rpx;
+  margin-bottom: 20rpx;
+}
+.msg-time {
+  display: block;
+  font-size: 20rpx;
+  color: #bbb;
+  margin-top: 8rpx;
+}
+.user-bubble .msg-time {
+  color: rgba(255, 255, 255, 0.75);
 }
 </style>
