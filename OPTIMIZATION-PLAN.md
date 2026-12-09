@@ -10,6 +10,43 @@
 
 ---
 
+## 0.0 执行进度（2026-12-09 更新）
+
+**阶段一已落地**，提交 `7db44b7`（42 个文件变更，工作区已干净）。
+
+| 任务 | 状态 | 验证方式 |
+|---|---|---|
+| T1-1 userId 断链 | ✅ 完成 | 底层兜底 + 4 入口传参；全库 `getUserId(` 调用点核对一致 |
+| T1-2 死代码清理 | ✅ 完成 | 空目录、`common/baidu-config.js`、5 个模板 schema 已删；全库无残留引用 |
+| T1-3 日志治理 | ✅ 完成 | `console.log` 全库 0 处（uni_modules 除外） |
+| T1-4 Git 快照 | ✅ 完成 | `git status` 干净，提交 `7db44b7` |
+| T3-1 权限精简 | ✅ 完成 | 14 项 → 4 项权限 + 2 项 feature |
+| T3-5 导出补全 | ✅ 完成 | 导出含 profile / plan / records / water / exercise |
+| T2-2 TDEE 收敛 | 🟡 部分 | 客户端 2 份合并为 1 份（`utils.calcBMR`）；云函数保留 1 份作为服务端真源 |
+
+**静态校验**：33 个文件（21 个 JS + 12 个 Vue 脚本块）通过 `node --check`，0 失败。
+
+### 与方案的三处偏差（均有原因）
+
+| 偏差 | 原因 |
+|---|---|
+| 未新建 `common/logger.js` | 清理后仅剩错误路径的 `console.error/warn`，新建一个只有注释用途的模块会变成新的死代码；待接入错误上报时再建 |
+| TDEE 保留客户端一份 | 离线兜底需要；已把 plan.vue 的实现替换为 `utils.calcBMR`，不再是第二套公式 |
+| Git tag `v1.1.0-opt` 未创建 | 沙箱禁止写入 `.git/refs`，需在完整权限下补执行：`git tag v1.1.0-opt` |
+
+### 待办：存量 `userId='local'` 数据清洗
+
+执行前先备份，再按 §3.1 的二选一处理：
+
+```js
+// 只读盘点（uniCloud 控制台或云函数内执行）
+const db = uniCloud.database();
+const { total } = await db.collection('food_records').where({ userId: 'local' }).count();
+console.log('待处理：', total);
+```
+
+---
+
 ## 0. 方案摘要
 
 ### 0.1 一句话
