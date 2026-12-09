@@ -240,31 +240,30 @@ export default {
     }
   },
   onLoad() {
-    this.loadTodayRecords();
-    this.loadPlanSummary();
-    this.loadWaterSummary();
-    this.loadExerciseSummary();
+    this.refreshAll();
     uni.$on('local-records-updated', this.loadTodayRecords);
   },
   onShow() {
     this.todayBurned = getStorage('todayBurned') || 0;
     this.todayWater = getStorage('todayWater') || 0;
-    this.loadTodayRecords();
-    this.loadPlanSummary();
-    this.loadWaterSummary();
-    this.loadExerciseSummary();
+    this.refreshAll();
   },
   onPullDownRefresh() {
-    Promise.all([
-      this.loadTodayRecords(),
-      this.loadWaterSummary(),
-      this.loadExerciseSummary()
-    ]).finally(() => uni.stopPullDownRefresh());
+    this.refreshAll().finally(() => uni.stopPullDownRefresh());
   },
   onUnload() {
     uni.$off('local-records-updated', this.loadTodayRecords);
   },
   methods: {
+    // 四个数据源并发拉取，避免串行等待
+    refreshAll() {
+      return Promise.all([
+        this.loadTodayRecords(),
+        this.loadPlanSummary(),
+        this.loadWaterSummary(),
+        this.loadExerciseSummary()
+      ]);
+    },
     async loadTodayRecords() {
       this.foodRecords = await loadFoodRecords();
       this.todayCalorie = this.foodRecords.reduce((sum, item) => sum + (item.calorie || 0), 0);

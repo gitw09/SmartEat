@@ -18,7 +18,11 @@
 
     <view class="card">
       <view class="avatar">👤</view>
-      <input class="input" v-model="userInfo.nickname" placeholder="昵称" />
+      <view class="field">
+        <text class="field-label">昵称</text>
+        <input class="field-input" v-model="userInfo.nickname" placeholder="请输入" />
+        <text class="field-unit"></text>
+      </view>
       <view class="gender-row">
         <text class="gender-label">性别</text>
         <view class="gender-options">
@@ -38,10 +42,26 @@
           </view>
         </view>
       </view>
-      <input class="input" v-model="userInfo.age" type="number" placeholder="年龄" />
-      <input class="input" v-model="userInfo.height" type="number" placeholder="身高(cm)" />
-      <input class="input" v-model="userInfo.weight" type="number" placeholder="体重(kg)" />
-      <input class="input" v-model="userInfo.goalWeight" type="number" placeholder="目标体重(kg)" />
+      <view class="field">
+        <text class="field-label">年龄</text>
+        <input class="field-input" v-model="userInfo.age" type="number" placeholder="请输入" />
+        <text class="field-unit">岁</text>
+      </view>
+      <view class="field">
+        <text class="field-label">身高</text>
+        <input class="field-input" v-model="userInfo.height" type="number" placeholder="请输入" />
+        <text class="field-unit">cm</text>
+      </view>
+      <view class="field">
+        <text class="field-label">体重</text>
+        <input class="field-input" v-model="userInfo.weight" type="number" placeholder="请输入" />
+        <text class="field-unit">kg</text>
+      </view>
+      <view class="field">
+        <text class="field-label">目标体重</text>
+        <input class="field-input" v-model="userInfo.goalWeight" type="number" placeholder="请输入" />
+        <text class="field-unit">kg</text>
+      </view>
 
       <view class="goal-row">
         <text class="goal-label">训练目标</text>
@@ -250,6 +270,10 @@ export default {
           if (res.confirm) {
             removeStorage(STORAGE_KEYS.LOCAL_FOOD_RECORDS);
             removeStorage(STORAGE_KEYS.CUSTOM_FOODS);
+            removeStorage(STORAGE_KEYS.WATER_CACHE);
+            removeStorage(STORAGE_KEYS.EXERCISE_CACHE);
+            removeStorage(STORAGE_KEYS.TODAY_WATER);
+            removeStorage(STORAGE_KEYS.TODAY_BURNED);
             showToast('已清空本地数据');
           }
         }
@@ -587,5 +611,34 @@ export default {
   font-size: 22rpx;
   color: #999;
   margin-top: 5rpx;
+}
+/* 个人信息表单：带标签与单位，避免填完后看不出单位 */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 25rpx;
+  border: 1rpx solid #ddd;
+  border-radius: 10rpx;
+  margin-bottom: 20rpx;
+  font-size: 28rpx;
+}
+.field-label {
+  width: 150rpx;
+  flex: none;
+  color: #666;
+}
+.field-input {
+  flex: 1;
+  text-align: right;
+  font-size: 28rpx;
+  color: #333;
+}
+.field-unit {
+  width: 62rpx;
+  flex: none;
+  text-align: right;
+  color: #999;
+  font-size: 26rpx;
 }
 </style>

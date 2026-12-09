@@ -370,7 +370,6 @@ import {
   getUserId
 } from '../../common/storage';
 import {
-  buildRecord,
   calcDailyCalorie,
   formatDateCN,
   getErrorMessage,
@@ -379,6 +378,7 @@ import {
 
 import { RECIPES } from '../../common/recipes';
 import { MEAL_NAMES } from '../../common/constants';
+import { addFoodRecord } from '../../common/records';
 
 export default {
   data() {
@@ -601,14 +601,15 @@ export default {
         console.error('查重失败：', e);
       }
 
-      const newRecord = buildRecord({
-        name: recipe.name,
-        calorie: recipe.calorie,
-        recognizeTime: new Date()
-      }, userId);
-
       try {
-        await db.collection('food_records').add(newRecord);
+        // 统一走 addFoodRecord：同时写本地缓存，断网也不会丢
+        await addFoodRecord({
+          name: recipe.name,
+          calorie: recipe.calorie,
+          recognizeTime: new Date(),
+          source: 'recipe',
+          userId
+        });
         showToast('添加成功', 'success');
         this.showDetail = false;
         return true;

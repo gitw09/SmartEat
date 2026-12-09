@@ -111,12 +111,14 @@ export function saveCustomFood(food) {
     ? foods.map((item, i) => i === index ? { ...item, ...food } : item)
     : [{ ...food, isCustom: true }, ...foods];
   setJson(STORAGE_KEYS.CUSTOM_FOODS, next);
+  invalidateFoodIndex();
   return next;
 }
 
 export function removeCustomFood(id) {
   const next = getCustomFoods().filter(item => item.id !== id);
   setJson(STORAGE_KEYS.CUSTOM_FOODS, next);
+  invalidateFoodIndex();
   return next;
 }
 
@@ -124,14 +126,30 @@ export function getAllFoods() {
   return [...BUILTIN_FOODS, ...getCustomFoods()];
 }
 
+// 700+ 条食物每次搜索都做 toLowerCase 开销不小，这里预建小写索引并做失效重算
+let searchIndexCache = null;
+
+function invalidateFoodIndex() {
+  searchIndexCache = null;
+}
+
+function getSearchIndex() {
+  if (!searchIndexCache) {
+    searchIndexCache = getAllFoods().map(item => ({
+      item,
+      name: String(item.name || '').toLowerCase(),
+      aliases: (item.aliases || []).map(alias => String(alias).toLowerCase())
+    }));
+  }
+  return searchIndexCache;
+}
+
 export function searchFoods(keyword) {
   const key = (keyword || '').trim().toLowerCase();
   if (!key) return getAllFoods();
-  return getAllFoods().filter(item => {
-    const name = item.name.toLowerCase();
-    const aliases = (item.aliases || []).some(alias => alias.toLowerCase().includes(key));
-    return name.includes(key) || aliases;
-  });
+  return getSearchIndex()
+    .filter(entry => entry.name.includes(key) || entry.aliases.some(alias => alias.includes(key)))
+    .map(entry => entry.item);
 }
 
 export function findFoodByBarcode(code) {

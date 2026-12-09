@@ -13,7 +13,7 @@
       </view>
       <view class="assistant-intro">
         <text class="intro-name">AI 营养师</text>
-        <text class="intro-desc">您的私人饮食搭配助手</text>
+        <text class="intro-desc">你的私人饮食助手</text>
       </view>
       <view class="header-stats" v-if="userProfile">
         <text class="stat-badge">BMI {{ userStats.bmi }}</text>
