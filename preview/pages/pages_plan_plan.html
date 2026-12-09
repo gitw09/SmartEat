@@ -1,0 +1,304 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>减脂计划</title><style>
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0;background:#0e1220;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+.phone{width:375px;height:812px;background:#f5f7fa;border-radius:44px;overflow:hidden;position:relative;
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 10px #1c2130,0 0 0 11px #2a3145;flex:none}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#f5f7fa}
+.statusbar{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;
+  font-size:13px;font-weight:600;color:#111;background:#f8f8f8;flex:none}
+.statusbar .dots{letter-spacing:2px;font-size:11px;color:#333}
+.navbar{height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;color:#111;background:#f8f8f8;
+  border-bottom:1px solid rgba(0,0,0,.04);flex:none}
+.body{flex:1;overflow:hidden;position:relative}
+.body>div{height:100%;overflow:hidden}
+.tabbar{height:56px;display:flex;background:#fff;border-top:1px solid #ebedf2;flex:none}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:11px;color:#999;gap:2px}
+.tabbar .on{color:#667eea;font-weight:600}
+.tabbar .ico{width:20px;height:20px;border-radius:6px;border:1.6px solid currentColor;opacity:.75}
+.uni-icon{display:inline-block}
+img{max-width:100%}
+input,textarea{border:none;outline:none;background:transparent;font-family:inherit;font-size:inherit;color:inherit}
+button{border:none;outline:none;font-family:inherit}
+
+
+.container {
+  padding: 15px;
+  padding-bottom: 75px;
+  background: #f5f7fa;
+  min-height: 100vh;
+}
+.section {
+  margin-bottom: 15px;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 10px;
+}
+.goal-card {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 15px;
+}
+.goal-item {
+  margin-bottom: 12.5px;
+}
+.goal-item:last-child {
+  margin-bottom: 0;
+}
+.goal-label {
+  font-size: 14px;
+  color: #666666;
+  margin-bottom: 5px;
+  display: block;
+}
+.goal-value-row {
+  display: flex;
+  align-items: center;
+  gap: 7.5px;
+}
+.goal-input {
+  flex: 1;
+  padding: 10px;
+  border: 0.5px solid #e0e0e0;
+  border-radius: 5px;
+  font-size: 16px;
+}
+.goal-unit {
+  font-size: 14px;
+  color: #999999;
+}
+.picker-value {
+  min-height: 38px;
+  padding: 10px;
+  border: 0.5px solid #e0e0e0;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  color: #333333;
+}
+.result-card {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 8px;
+  padding: 15px;
+  border-left: 4px solid #667eea;
+}
+.result-card.plan-cut {
+  border-left-color: #4caf50;
+}
+.result-card.plan-bulk {
+  border-left-color: #ff7043;
+}
+.result-card.plan-maintain {
+  border-left-color: #667eea;
+}
+.result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7.5px 0;
+  border-bottom: 0.5px solid #dee2e6;
+}
+.result-item:last-child {
+  border-bottom: none;
+}
+.result-label {
+  font-size: 14px;
+  color: #666666;
+}
+.result-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333333;
+}
+.result-value.highlight {
+  color: #667eea;
+  font-size: 18px;
+}
+.macro-card {
+  margin-top: 12px;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 8px;
+}
+.macro-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 10px;
+}
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.macro-item {
+  padding: 10px 4px;
+  background: #f5f7fa;
+  border-radius: 6px;
+  text-align: center;
+}
+.macro-value {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: #333333;
+}
+.macro-label {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #888888;
+}
+.macro-percent {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: #999999;
+}
+.tips-card {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 10px;
+}
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7.5px;
+  padding: 7.5px 0;
+}
+.tip-icon {
+  font-size: 18px;
+}
+.tip-text {
+  font-size: 13px;
+  color: #666666;
+  line-height: 1.5;
+}
+.bottom-space {
+  padding: 15px 0;
+}
+.save-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  border-radius: 7px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.save-btn[disabled] {
+  opacity: 0.65;
+}
+.plan-warning {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 10px;
+  background: #fff8e1;
+  border-radius: 6px;
+  color: #b26a00;
+  font-size: 12px;
+}
+.profile-warning {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 10px;
+  background: #fff8e1;
+  border-radius: 6px;
+  color: #b26a00;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.copy-btn {
+  width: 100%;
+  margin-top: 10px;
+  background: #f5f7fa;
+  color: #667eea;
+  border-radius: 6px;
+  padding: 11px;
+  font-size: 14px;
+}
+
+
+	.page-root {
+		background-color: #f5f7fa;
+		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+		font-size: 14px;
+		color: #333;
+		line-height: 1.5;
+	}
+
+	view, text {
+		box-sizing: border-box;
+	}
+
+	button {
+		margin: 0;
+		padding: 0;
+		background: transparent;
+		border: none;
+		line-height: inherit;
+	}
+
+	button::after {
+		display: none;
+	}
+
+	input {
+		box-sizing: border-box;
+	}
+
+	.page-container {
+		min-height: 100vh;
+		background: #f5f7fa;
+	}
+
+	.fade-in {
+		animation: fadeIn 0.3s ease;
+	}
+
+	@keyframes fadeIn {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.slide-up {
+		animation: slideUp 0.3s ease;
+	}
+
+	@keyframes slideUp {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+</style></head>
+<body><div class="phone"><div class="screen">
+<div class="statusbar"><span>9:41</span><span class="dots">▮▮▮ ⌁</span></div>
+<div class="navbar">减脂计划</div>
+<div class="body"><div class="container"><div class="section"><div class="section-title"><svg class="uni-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#333" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 17a5 5 0 100-10 5 5 0 000 10zM12 13a1 1 0 100-2 1 1 0 000 2z"/></svg><span>我的训练目标</span></div><div class="goal-card"><div class="goal-item"><span class="goal-label">目标类型</span><div><div class="picker-value"><span>减脂</span><svg class="uni-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#999999" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M9 5l7 7-7 7"/></svg></div></div></div><div class="goal-item"><span class="goal-label">当前体重</span><div class="goal-value-row"><input class="goal-input" type="number" placeholder="请输入当前体重" value="68"><span class="goal-unit">kg</span></div></div><div class="goal-item"><span class="goal-label">目标体重</span><div class="goal-value-row"><input class="goal-input" type="number" placeholder="请输入目标体重" value="64"><span class="goal-unit">kg</span></div></div><div class="goal-item"><span class="goal-label">计划周期</span><div class="goal-value-row"><input class="goal-input" type="number" placeholder="预计几周" value="6"><span class="goal-unit">周</span></div></div></div></div><div class="section"><div class="section-title"><svg class="uni-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#333" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M3 17l6-6 4 4 8-8M21 7v5h-5"/></svg><span>计划详情</span></div><div class="result-card plan-cut"><div class="result-item"><span class="result-label">目标体重</span><span class="result-value highlight">4.0 kg</span></div><div class="result-item"><span class="result-label">每周变化</span><span class="result-value">0.5 kg</span></div><div class="result-item"><span class="result-label">每日热量缺口</span><span class="result-value">少吃 + 多动 = 400 千卡</span></div><div class="result-item"><span class="result-label">每日摄入目标</span><span class="result-value highlight">1500 千卡</span></div><div class="result-item"><span class="result-label">每日总消耗 TDEE</span><span class="result-value">1900 千卡</span></div><div class="result-item"><span class="result-label">当前 BMI</span><span class="result-value">22.9</span></div><div class="result-item"><span class="result-label">计划开始</span><span class="result-value">2026-12-09</span></div><div class="result-item"><span class="result-label">预计结束日期</span><span class="result-value">2027-01-20</span></div></div><div class="macro-card"><div class="macro-title">每日营养素分配</div><div class="macro-grid"><div class="macro-item"><span class="macro-value">131g</span><span class="macro-label">蛋白质</span><span class="macro-percent">35%</span></div><div class="macro-item"><span class="macro-value">131g</span><span class="macro-label">碳水</span><span class="macro-percent">35%</span></div><div class="macro-item"><span class="macro-value">50g</span><span class="macro-label">脂肪</span><span class="macro-percent">30%</span></div></div></div><button class="copy-btn">复制计划结果</button></div><div class="section"><div class="section-title"><svg class="uni-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#FF9800" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3 11v2h6v-2a6 6 0 003-11z"/></svg><span>减脂建议</span></div><div class="tips-card"><div class="tip-item"><span class="tip-icon">lightbulb</span><span class="tip-text">蛋白质摄入建议 1.6g/kg 体重</span></div><div class="tip-item"><span class="tip-icon">target</span><span class="tip-text">每周称重一次，看趋势而非单日数字</span></div><div class="tip-item"><span class="tip-icon">trending-up</span><span class="tip-text">减脂速度控制在每周 0.5%–1% 体重</span></div></div></div><div class="bottom-space"><button class="save-btn">
+        保存计划
+      </button></div></div></div>
+<div class="tabbar"><div class=""><span class="ico"></span><span>首页</span></div><div class=""><span class="ico"></span><span>食谱</span></div><div class=""><span class="ico"></span><span>运动</span></div><div class="on"><span class="ico"></span><span>计划</span></div><div class=""><span class="ico"></span><span>我的</span></div></div>
+</div></div></body></html>

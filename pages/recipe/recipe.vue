@@ -54,7 +54,7 @@
         <view class="plan-item" v-for="(meal, idx) in todayPlan" :key="idx" @tap="showRecipeDetail(meal)">
           <text class="plan-emoji">{{ meal.emoji }}</text>
           <view class="plan-info">
-            <text class="plan-meal-type">{{ meal.type }}</text>
+            <text class="plan-meal-type">{{ mealLabel(meal.type) }}</text>
             <text class="plan-meal-name">{{ meal.name }}</text>
           </view>
           <text class="plan-meal-cal">🔥 {{ meal.calorie }}</text>
@@ -378,6 +378,7 @@ import {
 } from '../../common/utils';
 
 import { RECIPES } from '../../common/recipes';
+import { MEAL_NAMES } from '../../common/constants';
 
 export default {
   data() {
@@ -483,6 +484,9 @@ export default {
     uni.stopPullDownRefresh();
   },
   methods: {
+    mealLabel(type) {
+      return MEAL_NAMES[type] || type;
+    },
     calculateDailyTarget() {
       return calcDailyCalorie(this.userProfile);
     },

@@ -1,0 +1,415 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>运动记录</title><style>
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0;background:#0e1220;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+.phone{width:375px;height:812px;background:#f5f7fa;border-radius:44px;overflow:hidden;position:relative;
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 10px #1c2130,0 0 0 11px #2a3145;flex:none}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#f5f7fa}
+.statusbar{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;
+  font-size:13px;font-weight:600;color:#111;background:#f8f8f8;flex:none}
+.statusbar .dots{letter-spacing:2px;font-size:11px;color:#333}
+.navbar{height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;color:#111;background:#f8f8f8;
+  border-bottom:1px solid rgba(0,0,0,.04);flex:none}
+.body{flex:1;overflow:hidden;position:relative}
+.body>div{height:100%;overflow:hidden}
+.tabbar{height:56px;display:flex;background:#fff;border-top:1px solid #ebedf2;flex:none}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:11px;color:#999;gap:2px}
+.tabbar .on{color:#667eea;font-weight:600}
+.tabbar .ico{width:20px;height:20px;border-radius:6px;border:1.6px solid currentColor;opacity:.75}
+.uni-icon{display:inline-block}
+img{max-width:100%}
+input,textarea{border:none;outline:none;background:transparent;font-family:inherit;font-size:inherit;color:inherit}
+button{border:none;outline:none;font-family:inherit}
+
+
+.container {
+  padding: 15px;
+  padding-bottom: 75px;
+  background: #f5f7fa;
+  min-height: 100vh;
+}
+.header {
+  text-align: center;
+  margin-bottom: 15px;
+}
+.header-title {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 5px;
+}
+.header-subtitle {
+  font-size: 13px;
+  color: #4CAF50;
+}
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7.5px;
+  margin-bottom: 15px;
+}
+.quick-item {
+  background: #fff;
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}
+.quick-emoji {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+.quick-name {
+  display: block;
+  font-size: 12px;
+  color: #333;
+  margin-bottom: 2.5px;
+}
+.quick-calorie {
+  font-size: 10px;
+  color: #999;
+}
+.section {
+  margin-bottom: 15px;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 10px;
+}
+.exercise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7.5px;
+}
+.exercise-card {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 6px;
+  padding: 10px;
+  gap: 7.5px;
+}
+.exercise-icon {
+  font-size: 20px;
+}
+.exercise-info {
+  flex: 1;
+}
+.exercise-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 1.5px;
+}
+.exercise-desc {
+  font-size: 11px;
+  color: #999;
+}
+.exercise-cal {
+  font-size: 12px;
+  color: #4CAF50;
+}
+.duration-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 15px;
+}
+.duration-display {
+  text-align: center;
+  margin-bottom: 15px;
+}
+.duration-value {
+  font-size: 36px;
+  font-weight: 700;
+  color: #667eea;
+}
+.duration-unit {
+  font-size: 14px;
+  color: #999;
+  margin-left: 5px;
+}
+.duration-slider {
+  margin-bottom: 12.5px;
+}
+.duration-options {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.duration-option {
+  padding: 6px 12.5px;
+  background: #f5f7fa;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #666;
+}
+.duration-option.active {
+  background: #667eea;
+  color: #fff;
+}
+.bottom-space {
+  padding: 15px 0;
+}
+.add-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  color: #fff;
+  border-radius: 6px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.record-list {
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.record-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 0.5px solid #f5f5f5;
+}
+.record-item:last-child {
+  border-bottom: none;
+}
+.record-info {
+  display: flex;
+  align-items: center;
+  gap: 7.5px;
+}
+.record-emoji {
+  font-size: 18px;
+}
+.record-name {
+  font-size: 14px;
+  color: #333;
+  margin-right: 5px;
+}
+.record-time {
+  font-size: 12px;
+  color: #999;
+}
+.record-right {
+  display: flex;
+  align-items: center;
+  gap: 7.5px;
+}
+.record-calorie {
+  font-size: 14px;
+  color: #4CAF50;
+  font-weight: 600;
+}
+.delete-btn {
+  padding: 5px;
+  opacity: 0.5;
+}
+
+.week-stats {
+  display: flex;
+  background: #fff;
+  border-radius: 8px;
+  padding: 12.5px;
+  margin-bottom: 12.5px;
+}
+.week-stat-item {
+  flex: 1;
+  text-align: center;
+}
+.week-stat-value {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: #667eea;
+}
+.week-stat-label {
+  font-size: 11px;
+  color: #999;
+  margin-top: 3px;
+}
+.custom-exercise-btn {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  background: #667eea15;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #667eea;
+}
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border-radius: 6px;
+  padding: 9px 11px;
+  margin-bottom: 7.5px;
+}
+.search-input {
+  flex: 1;
+  font-size: 13px;
+  color: #333;
+}
+.exercise-empty {
+  background: #fff;
+  border-radius: 8px;
+  padding: 25px 10px;
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-content {
+  width: 85%;
+  max-width: 310px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+.modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+.modal-close {
+  padding: 5px;
+}
+.modal-body {
+  padding: 15px;
+}
+.form-item {
+  margin-bottom: 12.5px;
+}
+.form-label {
+  display: block;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 6px;
+}
+.form-input {
+  border: 0.5px solid #e0e0e0;
+  border-radius: 5px;
+  padding: 10px;
+  font-size: 14px;
+}
+.modal-btn.primary {
+  width: calc(100% - 30px);
+  margin: 0 15px 15px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 15px;
+}
+
+
+	.page-root {
+		background-color: #f5f7fa;
+		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+		font-size: 14px;
+		color: #333;
+		line-height: 1.5;
+	}
+
+	view, text {
+		box-sizing: border-box;
+	}
+
+	button {
+		margin: 0;
+		padding: 0;
+		background: transparent;
+		border: none;
+		line-height: inherit;
+	}
+
+	button::after {
+		display: none;
+	}
+
+	input {
+		box-sizing: border-box;
+	}
+
+	.page-container {
+		min-height: 100vh;
+		background: #f5f7fa;
+	}
+
+	.fade-in {
+		animation: fadeIn 0.3s ease;
+	}
+
+	@keyframes fadeIn {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.slide-up {
+		animation: slideUp 0.3s ease;
+	}
+
+	@keyframes slideUp {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+</style></head>
+<body><div class="phone"><div class="screen">
+<div class="statusbar"><span>9:41</span><span class="dots">▮▮▮ ⌁</span></div>
+<div class="navbar">运动记录</div>
+<div class="body"><div class="container"><div class="header"><span class="header-title">运动记录</span><span class="header-subtitle">今日已消耗：420 千卡</span></div><div class="week-stats"><div class="week-stat-item"><span class="week-stat-value">6</span><span class="week-stat-label">本周次数</span></div><div class="week-stat-item"><span class="week-stat-value">2180</span><span class="week-stat-label">本周消耗（千卡）</span></div></div><div class="quick-actions"><div class="quick-item"><span class="quick-emoji">🏃</span><span class="quick-name">跑步</span><span class="quick-calorie">MET 9.8 · 约 333 千卡/时</span></div><div class="quick-item"><span class="quick-emoji">🚴</span><span class="quick-name">骑行</span><span class="quick-calorie">MET 7.5 · 约 255 千卡/时</span></div><div class="quick-item"><span class="quick-emoji">🏊</span><span class="quick-name">游泳</span><span class="quick-calorie">MET 8 · 约 272 千卡/时</span></div><div class="quick-item"><span class="quick-emoji">🏋️</span><span class="quick-name">力量训练</span><span class="quick-calorie">MET 6 · 约 204 千卡/时</span></div></div><div class="section"><div class="section-title"><svg class="uni-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#667eea" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>运动类型</span><div class="custom-exercise-btn"><svg class="uni-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#667eea" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M12 5v14M5 12h14"/></svg>
+          自定义
+        </div></div><div class="search-bar"><svg class="uni-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#999" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3"/></svg><input class="search-input" placeholder="搜索运动类型"></div><div class="exercise-list"><div class="exercise-card"><div class="exercise-icon">🏃</div><div class="exercise-info"><span class="exercise-name">跑步</span><span class="exercise-desc">中等强度跑步</span></div><span class="exercise-cal">MET 9.8 · 约 333 千卡/时</span></div><div class="exercise-card"><div class="exercise-icon">🏃‍♀️</div><div class="exercise-info"><span class="exercise-name">快跑</span><span class="exercise-desc">高强度跑步</span></div><span class="exercise-cal">MET 11.5 · 约 391 千卡/时</span></div><div class="exercise-card"><div class="exercise-icon">🏊</div><div class="exercise-info"><span class="exercise-name">游泳</span><span class="exercise-desc">自由泳或蛙泳</span></div><span class="exercise-cal">MET 8 · 约 272 千卡/时</span></div><div class="exercise-card"><div class="exercise-icon">🚴</div><div class="exercise-info"><span class="exercise-name">骑行</span><span class="exercise-desc">中等强度骑行</span></div><span class="exercise-cal">MET 7.5 · 约 255 千卡/时</span></div><div class="exercise-card"><div class="exercise-icon">🪢</div><div class="exercise-info"><span class="exercise-name">跳绳</span><span class="exercise-desc">中高强度跳绳</span></div><span class="exercise-cal">MET 11 · 约 374 千卡/时</span></div></div></div><div class="section"><div class="section-title"><svg class="uni-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#667eea" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4M9 3h6"/></svg><span>运动时长</span></div><div class="duration-card"><div class="duration-display"><span class="duration-value">30</span><span class="duration-unit">分钟</span></div><div class="duration-slider"><div value="30" min="5" max="120" step="5"></div></div><div class="duration-options"><div class="duration-option">
+            15分钟
+          </div><div class="duration-option active">
+            30分钟
+          </div><div class="duration-option">
+            45分钟
+          </div><div class="duration-option">
+            60分钟
+          </div></div></div></div><div class="bottom-space"><button class="add-btn">
+        记录运动（消耗 343 千卡）
+      </button></div><div class="section"><div class="section-title"><svg class="uni-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#667eea" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3.5 2"/></svg><span>今日运动记录</span></div><div class="record-list"><div class="record-item"><div class="record-info"><span class="record-emoji">🏃</span><span class="record-name">跑步</span><span class="record-time">30分钟 · 07:20</span></div><div class="record-right"><span class="record-calorie">-343 千卡</span><div class="delete-btn"><svg class="uni-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#999" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></div></div></div><div class="record-item"><div class="record-info"><span class="record-emoji">🚴</span><span class="record-name">骑行</span><span class="record-time">45分钟 · 06:10</span></div><div class="record-right"><span class="record-calorie">-389 千卡</span><div class="delete-btn"><svg class="uni-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#999" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></div></div></div></div></div></div></div>
+<div class="tabbar"><div class=""><span class="ico"></span><span>首页</span></div><div class=""><span class="ico"></span><span>食谱</span></div><div class="on"><span class="ico"></span><span>运动</span></div><div class=""><span class="ico"></span><span>计划</span></div><div class=""><span class="ico"></span><span>我的</span></div></div>
+</div></div></body></html>

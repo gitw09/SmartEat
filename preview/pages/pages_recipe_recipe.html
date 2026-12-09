@@ -1,0 +1,658 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>食谱推荐</title><style>
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0;background:#0e1220;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
+.phone{width:375px;height:812px;background:#f5f7fa;border-radius:44px;overflow:hidden;position:relative;
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 10px #1c2130,0 0 0 11px #2a3145;flex:none}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#f5f7fa}
+.statusbar{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;
+  font-size:13px;font-weight:600;color:#111;background:#f8f8f8;flex:none}
+.statusbar .dots{letter-spacing:2px;font-size:11px;color:#333}
+.navbar{height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;color:#111;background:#f8f8f8;
+  border-bottom:1px solid rgba(0,0,0,.04);flex:none}
+.body{flex:1;overflow:hidden;position:relative}
+.body>div{height:100%;overflow:hidden}
+.tabbar{height:56px;display:flex;background:#fff;border-top:1px solid #ebedf2;flex:none}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:11px;color:#999;gap:2px}
+.tabbar .on{color:#667eea;font-weight:600}
+.tabbar .ico{width:20px;height:20px;border-radius:6px;border:1.6px solid currentColor;opacity:.75}
+.uni-icon{display:inline-block}
+img{max-width:100%}
+input,textarea{border:none;outline:none;background:transparent;font-family:inherit;font-size:inherit;color:inherit}
+button{border:none;outline:none;font-family:inherit}
+
+
+.container {
+  padding: 15px;
+  padding-bottom: 75px;
+  background: #f5f7fa;
+  min-height: 100vh;
+}
+
+.personalize-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+  border-radius: 8px;
+  padding: 12.5px;
+  margin-bottom: 12.5px;
+  border: 0.5px solid #667eea30;
+}
+.banner-content {
+  display: flex;
+  align-items: center;
+  gap: 7.5px;
+}
+.banner-text {
+  display: flex;
+  flex-direction: column;
+}
+.banner-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+.banner-desc {
+  font-size: 11px;
+  color: #666;
+}
+
+.user-info-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  padding: 12.5px;
+  margin-bottom: 12.5px;
+}
+.user-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+.stat-item {
+  text-align: center;
+}
+.stat-value {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+.stat-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.8);
+}
+.stat-divider {
+  width: 0.5px;
+  height: 20px;
+  background: rgba(255,255,255,0.3);
+}
+
+.date-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.date-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+}
+.plan-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #667eea;
+  padding: 5px 10px;
+  background: #667eea15;
+  border-radius: 10px;
+}
+
+.plan-section {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12.5px;
+  margin-bottom: 12.5px;
+}
+.plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.plan-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+}
+.plan-total {
+  font-size: 13px;
+  color: #667eea;
+}
+.plan-list {
+  margin-bottom: 10px;
+}
+.plan-item {
+  display: flex;
+  align-items: center;
+  gap: 7.5px;
+  padding: 7.5px 0;
+  border-bottom: 0.5px solid #f5f5f5;
+}
+.plan-item:last-child {
+  border-bottom: none;
+}
+.plan-emoji {
+  font-size: 18px;
+}
+.plan-info {
+  flex: 1;
+}
+.plan-meal-type {
+  display: block;
+  font-size: 11px;
+  color: #999;
+}
+.plan-meal-name {
+  display: block;
+  font-size: 14px;
+  color: #333;
+}
+.plan-meal-cal {
+  font-size: 13px;
+  color: #4CAF50;
+}
+.apply-plan-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-radius: 5px;
+  padding: 10px;
+  font-size: 14px;
+}
+
+.filter-section {
+  margin-bottom: 12.5px;
+}
+.filter-bar {
+  display: flex;
+  gap: 7.5px;
+  margin-bottom: 7.5px;
+}
+.filter-item {
+  flex: 1;
+  padding: 10px;
+  background: #fff;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 14px;
+  color: #666;
+  transition: all 0.2s;
+}
+.filter-item.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+.filter-budget {
+  display: block;
+  font-size: 11px;
+  margin-top: 2.5px;
+  opacity: 0.8;
+}
+
+.preference-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pref-tag {
+  padding: 6px 10px;
+  background: #fff;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #666;
+  border: 0.5px solid #e0e0e0;
+}
+.pref-tag.active {
+  background: #667eea15;
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.recommend-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.recommend-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 2.5px;
+}
+.recommend-hint {
+  font-size: 12px;
+  color: #999;
+}
+
+.recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.recipe-card {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 8px;
+  padding: 12.5px;
+  gap: 10px;
+}
+.recipe-image {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.recipe-emoji {
+  font-size: 24px;
+}
+.recipe-tags {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: flex;
+}
+.tag {
+  font-size: 9px;
+  background: #fff;
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+.recipe-info {
+  flex: 1;
+}
+.recipe-name {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 2.5px;
+}
+.recipe-desc {
+  display: block;
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 5px;
+}
+.recipe-meta {
+  display: flex;
+  gap: 10px;
+}
+.recipe-calorie, .recipe-time {
+  font-size: 11px;
+  color: #666;
+}
+.recipe-calorie.match {
+  color: #4CAF50;
+  font-weight: 600;
+}
+.match-indicator {
+  margin-top: 4px;
+}
+.match-indicator text {
+  font-size: 11px;
+  color: #4CAF50;
+}
+.recipe-add {
+  width: 30px;
+  height: 30px;
+  background: #f5f7fa;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 弹窗样式 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 15px;
+}
+.modal-content {
+  width: 100%;
+  max-height: 85vh;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  overflow-y: auto;
+}
+.personalize-modal .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+.modal-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #333;
+}
+.modal-close {
+  padding: 5px;
+}
+.modal-body {
+  padding: 15px;
+}
+.form-item {
+  margin-bottom: 15px;
+}
+.form-label {
+  display: block;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 7.5px;
+}
+.gender-options, .goal-options {
+  display: flex;
+  gap: 7.5px;
+}
+.gender-option, .goal-option {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  background: #f5f7fa;
+  border-radius: 5px;
+  font-size: 14px;
+  color: #666;
+}
+.gender-option.active, .goal-option.active {
+  background: #667eea;
+  color: #fff;
+}
+.result-preview {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 12.5px;
+  background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+  border-radius: 6px;
+}
+.result-item {
+  flex: 1;
+  text-align: center;
+}
+.result-label {
+  display: block;
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 4px;
+}
+.result-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #667eea;
+}
+.save-personalize-btn {
+  margin: 0 15px 15px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-radius: 6px;
+  padding: 12.5px;
+  font-size: 15px;
+}
+
+.detail-header {
+  text-align: center;
+  padding: 25px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.detail-emoji {
+  display: block;
+  font-size: 40px;
+  margin-bottom: 7.5px;
+}
+.detail-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+.detail-body {
+  padding: 15px;
+}
+.detail-info {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 12.5px;
+}
+.info-item {
+  font-size: 13px;
+  color: #666;
+}
+.nutrition-info {
+  margin-bottom: 12.5px;
+}
+.nutrition-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 6px;
+}
+.nutrition-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nutr-tag {
+  padding: 4px 8px;
+  background: #f5f7fa;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #666;
+}
+.detail-section {
+  margin-bottom: 12.5px;
+}
+.section-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 7.5px;
+}
+.ingredients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7.5px;
+}
+.ingredient-tag {
+  padding: 5px 10px;
+  background: #f5f7fa;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #666;
+}
+.cooking-steps {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.8;
+}
+.detail-add-btn {
+  width: 100%;
+  margin: 0 15px 15px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-radius: 6px;
+  padding: 12.5px;
+  font-size: 15px;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border-radius: 6px;
+  padding: 9px 11px;
+  margin-bottom: 7.5px;
+}
+.search-input {
+  flex: 1;
+  font-size: 13px;
+  color: #333;
+}
+.search-clear {
+  padding: 4px;
+}
+.pref-tag.reset {
+  color: #999;
+  background: #f5f7fa;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.recipe-empty {
+  background: #fff;
+  border-radius: 8px;
+  padding: 30px 15px;
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+}
+.custom-recipe-btn {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  background: #667eea15;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #667eea;
+}
+.plan-header-right {
+  display: flex;
+  align-items: center;
+  gap: 7.5px;
+}
+.plan-clear {
+  font-size: 12px;
+  color: #999;
+  padding: 3px 6px;
+  background: #f5f7fa;
+  border-radius: 8px;
+}
+.modal-footer {
+  display: flex;
+  gap: 7.5px;
+  padding: 0 15px 15px;
+}
+.modal-btn.ghost {
+  flex: 1;
+  padding: 11px;
+  border-radius: 6px;
+  background: #f5f7fa;
+  color: #666;
+  font-size: 14px;
+}
+.modal-footer .save-personalize-btn {
+  flex: 1;
+  margin: 0;
+}
+
+
+	.page-root {
+		background-color: #f5f7fa;
+		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+		font-size: 14px;
+		color: #333;
+		line-height: 1.5;
+	}
+
+	view, text {
+		box-sizing: border-box;
+	}
+
+	button {
+		margin: 0;
+		padding: 0;
+		background: transparent;
+		border: none;
+		line-height: inherit;
+	}
+
+	button::after {
+		display: none;
+	}
+
+	input {
+		box-sizing: border-box;
+	}
+
+	.page-container {
+		min-height: 100vh;
+		background: #f5f7fa;
+	}
+
+	.fade-in {
+		animation: fadeIn 0.3s ease;
+	}
+
+	@keyframes fadeIn {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.slide-up {
+		animation: slideUp 0.3s ease;
+	}
+
+	@keyframes slideUp {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+</style></head>
+<body><div class="phone"><div class="screen">
+<div class="statusbar"><span>9:41</span><span class="dots">▮▮▮ ⌁</span></div>
+<div class="navbar">食谱推荐</div>
+<div class="body"><div class="container"><div class="user-info-card"><div class="user-stats"><div class="stat-item"><span class="stat-value">22.9</span><span class="stat-label">BMI</span></div><div class="stat-divider"></div><div class="stat-item"><span class="stat-value">1500</span><span class="stat-label">每日目标</span></div><div class="stat-divider"></div><div class="stat-item"><span class="stat-value">450+600+450</span><span class="stat-label">三餐预算</span></div></div></div><div class="date-header"><span class="date-text">12月9日 周三</span></div><div class="plan-section"><div class="plan-header"><span class="plan-title">今日食谱方案</span><div class="plan-header-right"><span class="plan-total">共 1500 千卡</span><div class="plan-clear">清除</div></div></div><div class="plan-list"><div class="plan-item"><span class="plan-emoji">🍳</span><div class="plan-info"><span class="plan-meal-type">早餐</span><span class="plan-meal-name">鸡蛋蔬菜卷</span></div><span class="plan-meal-cal">🔥 280</span></div><div class="plan-item"><span class="plan-emoji">🥗</span><div class="plan-info"><span class="plan-meal-type">午餐</span><span class="plan-meal-name">鸡胸肉沙拉</span></div><span class="plan-meal-cal">🔥 420</span></div><div class="plan-item"><span class="plan-emoji">🐟</span><div class="plan-info"><span class="plan-meal-type">晚餐</span><span class="plan-meal-name">清蒸鱼套餐</span></div><span class="plan-meal-cal">🔥 400</span></div></div><button class="apply-plan-btn">应用此方案</button></div></div></div>
+<div class="tabbar"><div class=""><span class="ico"></span><span>首页</span></div><div class="on"><span class="ico"></span><span>食谱</span></div><div class=""><span class="ico"></span><span>运动</span></div><div class=""><span class="ico"></span><span>计划</span></div><div class=""><span class="ico"></span><span>我的</span></div></div>
+</div></div></body></html>
