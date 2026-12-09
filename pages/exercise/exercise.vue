@@ -666,4 +666,38 @@ export default {
 .record-item { border-bottom: 1rpx solid #f1f3f8; }
 .record-item:last-child { border-bottom: none; }
 .section-title { font-size: 32rpx; font-weight: 700; color: #1f2937; }
+/* ===== 液态玻璃 v3：参考 liquid-glass-react / glisse ===== */
+.container { background: transparent; }
+.week-stats, .exercise-card, .duration-card, .section {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .52) 0%, rgba(226, 219, 255, .34) 58%, rgba(196, 181, 253, .42) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1rpx solid rgba(255, 255, 255, .72);
+  box-shadow:
+    0 14rpx 34rpx rgba(76, 66, 150, .18),
+    inset 0 1rpx 0 rgba(255, 255, 255, .92);
+}
+
+.quick-item {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .5));
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1rpx solid rgba(255, 255, 255, .85);
+  box-shadow: 0 8rpx 20rpx rgba(76, 66, 150, .10);
+}
+
+.search-bar {
+  background: rgba(255, 255, 255, .62);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1rpx solid rgba(255, 255, 255, .8);
+}
+
+.add-btn {
+  background: linear-gradient(135deg, #7c5cff 0%, #6366f1 52%, #a855f7 100%);
+  border: 1rpx solid rgba(255, 255, 255, .35);
+  box-shadow:
+    0 14rpx 30rpx rgba(99, 102, 241, .35),
+    inset 0 1rpx 0 rgba(255, 255, 255, .45);
+}
 </style>

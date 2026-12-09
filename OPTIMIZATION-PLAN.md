@@ -67,6 +67,34 @@
 - tabBar：新增 5 组线稿图标（灰 / 紫两态），`tools/make-tabbar-icons.py` 可重新生成
 - 修正：紫色渐变卡片（食谱用户卡）只统一圆角投影，不覆写底色
 
+### 第四轮：液态玻璃视觉重构（2026-12-09）
+
+用户反馈上一版配色偏"灰白"，改为 Apple Liquid Glass 风格。参考：
+
+| 参考项目 | Star | 借鉴点 |
+|---|---|---|
+| [rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react) | 6.9k | Apple Liquid Glass 的 Web 实现：半透明折射、模糊、高光分层 |
+| [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) | 5.0k | 玻璃层与底色的明暗关系 |
+| [KuekHaoYang/KVideo](https://github.com/KuekHaoYang/KVideo) | 4.3k | Liquid Glass 设计语言的整站落地 |
+| [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) | 2.9k | 玻璃控件的边缘高光处理 |
+| [AndrewPrifer/liquid-dom](https://github.com/AndrewPrifer/liquid-dom) | 2.6k | 浏览器端玻璃组件结构 |
+| [0kzh/glisse](https://github.com/0kzh/glisse) | 2.4k | iOS 26 风格配色与层次 |
+| [naughtyduk/liquidGL](https://github.com/naughtyduk/liquidGL) | 1.1k | 折射/色散效果的近似做法 |
+
+**设计规则**
+
+| 维度 | 取值 |
+|---|---|
+| 背景 | 四角五彩光晕（紫 `#7C5CFF` / 青 `#22D3EE` / 粉 `#F472B6` / 蓝 `#60A5FA`）+ 浅底渐变 |
+| 玻璃面板 | `linear-gradient(150deg, 白52% → 淡紫34% → 紫42%)` |
+| 模糊 | `backdrop-filter: blur(26px) saturate(185%)` |
+| 高光边 | `1rpx solid rgba(255,255,255,.72)` + `inset 0 1rpx 0 rgba(255,255,255,.92)` |
+| 投影 | `0 14rpx 34rpx rgba(76,66,150,.18)` |
+| 主按钮 | `#7C5CFF → #6366F1 → #A855F7` 渐变 + 内高光 |
+| 导航/标签栏 | 半透明白 + 背景模糊（原生栏改为同色系浅底近似） |
+
+**平台说明**：uni-app 没有 WebGL shader 能力，采用 CSS 近似实现。`backdrop-filter` 在 H5 与 App 的 webview 均可用；微信小程序需 iOS 完整支持、低端安卓会退化为半透明纯色面板——这种情况下界面仍可用，只是失去模糊层次。
+
 **静态校验**：33 个文件（21 个 JS + 12 个 Vue 脚本块）通过 `node --check`，0 失败。
 
 ### 与方案的三处偏差（均有原因）

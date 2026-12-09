@@ -74,15 +74,16 @@
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "智食光",
-    "navigationBarBackgroundColor": "#F8F8F8",
-    "backgroundColor": "#F8F8F8",
+    "navigationBarBackgroundColor": "#EEF1FF",
+    "backgroundColor": "#EEF1FF",
     "enablePullDownRefresh": false,
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#667eea",
-    "borderStyle": "black",
+    "color": "#7C7F96",
+    "selectedColor": "#6D5CFF",
+    "backgroundColor": "#F8F5FF",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",

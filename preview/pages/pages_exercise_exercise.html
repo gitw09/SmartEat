@@ -2,20 +2,32 @@
 <title>运动记录</title><style>
 *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
 html,body{margin:0;padding:0;background:#0e1220;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-.phone{width:375px;height:812px;background:#f5f7fa;border-radius:44px;overflow:hidden;position:relative;
-  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 10px #1c2130,0 0 0 11px #2a3145;flex:none}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#f5f7fa}
+.phone{width:375px;height:812px;border-radius:44px;overflow:hidden;position:relative;flex:none;
+  background:
+    radial-gradient(380px 340px at 4% -6%, rgba(124,92,255,.95), transparent 55%),
+    radial-gradient(340px 310px at 104% 4%, rgba(34,211,238,.82), transparent 55%),
+    radial-gradient(450px 390px at 50% 44%, rgba(167,139,250,.55), transparent 62%),
+    radial-gradient(380px 350px at 98% 102%, rgba(244,114,182,.86), transparent 55%),
+    radial-gradient(310px 290px at -4% 94%, rgba(96,165,250,.76), transparent 55%),
+    linear-gradient(160deg,#eef0ff 0%,#f3e9ff 50%,#eef4ff 100%);
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 10px #1c2130,0 0 0 11px #2a3145}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:transparent}
 .statusbar{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;
-  font-size:13px;font-weight:600;color:#111;background:#f8f8f8;flex:none}
-.statusbar .dots{letter-spacing:2px;font-size:11px;color:#333}
-.navbar{height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;color:#111;background:#f8f8f8;
-  border-bottom:1px solid rgba(0,0,0,.04);flex:none}
+  font-size:13px;font-weight:600;color:#2a2a3d;background:transparent;flex:none}
+.statusbar .dots{letter-spacing:2px;font-size:11px;color:#3a3a4d}
+.navbar{height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;color:#1f2437;
+  background:rgba(255,255,255,.42);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border-bottom:1px solid rgba(255,255,255,.60);flex:none}
 .body{flex:1;overflow:hidden;position:relative}
 .body>div{height:100%;overflow:hidden}
-.tabbar{height:56px;display:flex;background:#fff;border-top:1px solid #ebedf2;flex:none}
+.tabbar{height:56px;display:flex;flex:none;
+  background:rgba(255,255,255,.45);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border-top:1px solid rgba(255,255,255,.75)}
 .tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-size:11px;color:#999;gap:3px}
-.tabbar .on{color:#667eea;font-weight:600}
+  font-size:11px;color:#8a8fa6;gap:3px}
+.tabbar .on{color:#6d5cff;font-weight:600}
 .tabbar img{width:22px;height:22px;display:block}
 .uni-icon{display:inline-block}
 img{max-width:100%}
@@ -350,14 +362,68 @@ button{border:none;outline:none;font-family:inherit}
 .record-item { border-bottom: 0.5px solid #f1f3f8; }
 .record-item:last-child { border-bottom: none; }
 .section-title { font-size: 16px; font-weight: 700; color: #1f2937; }
+/* ===== 液态玻璃 v3：参考 liquid-glass-react / glisse ===== */
+.container { background: transparent; }
+.week-stats, .exercise-card, .duration-card, .section {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .52) 0%, rgba(226, 219, 255, .34) 58%, rgba(196, 181, 253, .42) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 0.5px solid rgba(255, 255, 255, .72);
+  box-shadow:
+    0 7px 17px rgba(76, 66, 150, .18),
+    inset 0 0.5px 0 rgba(255, 255, 255, .92);
+}
+
+.quick-item {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .5));
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 0.5px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 4px 10px rgba(76, 66, 150, .10);
+}
+
+.search-bar {
+  background: rgba(255, 255, 255, .62);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 0.5px solid rgba(255, 255, 255, .8);
+}
+
+.add-btn {
+  background: linear-gradient(135deg, #7c5cff 0%, #6366f1 52%, #a855f7 100%);
+  border: 0.5px solid rgba(255, 255, 255, .35);
+  box-shadow:
+    0 7px 15px rgba(99, 102, 241, .35),
+    inset 0 0.5px 0 rgba(255, 255, 255, .45);
+}
 
 
+	/* 液态玻璃背景：彩色光晕 + 浅底，玻璃卡片在其上产生模糊层次 */
 	.page-root {
-		background-color: #f5f7fa;
+		background-color: #eef1ff;
+		background-image:
+			radial-gradient(380px 340px at 6% -2%, rgba(124, 92, 255, 0.95), transparent 55%),
+			radial-gradient(340px 310px at 100% 6%, rgba(34, 211, 238, 0.82), transparent 55%),
+			radial-gradient(450px 390px at 50% 44%, rgba(167, 139, 250, 0.58), transparent 62%),
+			radial-gradient(380px 350px at 96% 100%, rgba(244, 114, 182, 0.86), transparent 55%),
+			radial-gradient(310px 290px at 0% 92%, rgba(96, 165, 250, 0.76), transparent 55%),
+			linear-gradient(160deg, #eef0ff 0%, #f3e9ff 50%, #eef4ff 100%);
+		background-attachment: fixed;
 		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 		font-size: 14px;
 		color: #333;
 		line-height: 1.5;
+	}
+
+	/* 玻璃面板通用基类，页面内可直接复用 */
+	.glass {
+		background: linear-gradient(150deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.52) 100%);
+		-webkit-backdrop-filter: blur(10px) saturate(170%);
+		backdrop-filter: blur(10px) saturate(170%);
+		border: 0.5px solid rgba(255, 255, 255, 0.85);
+		box-shadow:
+			0 6px 16px rgba(76, 66, 150, 0.14),
+			inset 0 0.5px 0 rgba(255, 255, 255, 0.95);
 	}
 
 	view, text {

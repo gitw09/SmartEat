@@ -658,4 +658,36 @@ export default {
 }
 .field { border-radius: 16rpx; border-color: #eceef4; }
 .save-btn { border-radius: 999rpx; box-shadow: 0 12rpx 26rpx rgba(102, 126, 234, .28); }
+/* ===== 液态玻璃 v3：参考 liquid-glass-react / glisse ===== */
+.container { background: transparent; }
+.account-card, .card, .stats-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .52) 0%, rgba(226, 219, 255, .34) 58%, rgba(196, 181, 253, .42) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1rpx solid rgba(255, 255, 255, .72);
+  box-shadow:
+    0 14rpx 34rpx rgba(76, 66, 150, .18),
+    inset 0 1rpx 0 rgba(255, 255, 255, .92);
+}
+
+.data-btn {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .52));
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1rpx solid rgba(255, 255, 255, .9);
+  box-shadow: 0 10rpx 24rpx rgba(76, 66, 150, .12);
+}
+
+.field {
+  background: rgba(255, 255, 255, .36);
+  border: 1rpx solid rgba(255, 255, 255, .72);
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #7c5cff 0%, #6366f1 52%, #a855f7 100%);
+  border: 1rpx solid rgba(255, 255, 255, .35);
+  box-shadow:
+    0 14rpx 30rpx rgba(99, 102, 241, .35),
+    inset 0 1rpx 0 rgba(255, 255, 255, .45);
+}
 </style>

@@ -379,20 +379,32 @@ function convertCss(css) {
 const BASE_CSS = `
 *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
 html,body{margin:0;padding:0;background:#0e1220;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,sans-serif}
-.phone{width:375px;height:812px;background:#f5f7fa;border-radius:44px;overflow:hidden;position:relative;
-  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 10px #1c2130,0 0 0 11px #2a3145;flex:none}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#f5f7fa}
+.phone{width:375px;height:812px;border-radius:44px;overflow:hidden;position:relative;flex:none;
+  background:
+    radial-gradient(380px 340px at 4% -6%, rgba(124,92,255,.95), transparent 55%),
+    radial-gradient(340px 310px at 104% 4%, rgba(34,211,238,.82), transparent 55%),
+    radial-gradient(450px 390px at 50% 44%, rgba(167,139,250,.55), transparent 62%),
+    radial-gradient(380px 350px at 98% 102%, rgba(244,114,182,.86), transparent 55%),
+    radial-gradient(310px 290px at -4% 94%, rgba(96,165,250,.76), transparent 55%),
+    linear-gradient(160deg,#eef0ff 0%,#f3e9ff 50%,#eef4ff 100%);
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 10px #1c2130,0 0 0 11px #2a3145}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:transparent}
 .statusbar{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;
-  font-size:13px;font-weight:600;color:#111;background:#f8f8f8;flex:none}
-.statusbar .dots{letter-spacing:2px;font-size:11px;color:#333}
-.navbar{height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;color:#111;background:#f8f8f8;
-  border-bottom:1px solid rgba(0,0,0,.04);flex:none}
+  font-size:13px;font-weight:600;color:#2a2a3d;background:transparent;flex:none}
+.statusbar .dots{letter-spacing:2px;font-size:11px;color:#3a3a4d}
+.navbar{height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;color:#1f2437;
+  background:rgba(255,255,255,.42);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border-bottom:1px solid rgba(255,255,255,.60);flex:none}
 .body{flex:1;overflow:hidden;position:relative}
 .body>div{height:100%;overflow:hidden}
-.tabbar{height:56px;display:flex;background:#fff;border-top:1px solid #ebedf2;flex:none}
+.tabbar{height:56px;display:flex;flex:none;
+  background:rgba(255,255,255,.45);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border-top:1px solid rgba(255,255,255,.75)}
 .tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-size:11px;color:#999;gap:3px}
-.tabbar .on{color:#667eea;font-weight:600}
+  font-size:11px;color:#8a8fa6;gap:3px}
+.tabbar .on{color:#6d5cff;font-weight:600}
 .tabbar img{width:22px;height:22px;display:block}
 .uni-icon{display:inline-block}
 img{max-width:100%}
@@ -453,8 +465,8 @@ body{margin:0;background:#0e1220;font-family:-apple-system,"Microsoft YaHei",san
   display:flex;align-items:center;justify-content:center;min-height:100vh}
 .row{display:flex;gap:34px;padding:34px 38px}
 figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
-.frame{width:375px;height:812px;border-radius:44px;overflow:hidden;
-  box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 10px #1c2130,0 0 0 11px #2a3145;background:#f5f7fa}
+.frame{width:375px;height:812px;border-radius:44px;overflow:hidden;background:transparent;
+  box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 10px #1c2130,0 0 0 11px #2a3145}
 figcaption{color:#e6e9f5;font-size:14px;font-weight:600;letter-spacing:.5px;text-align:center}
 figcaption span{display:block;margin-top:3px;color:#6b7494;font-size:11px;font-weight:400}
 </style></head><body><div class="row">${phones}</div></body></html>`;

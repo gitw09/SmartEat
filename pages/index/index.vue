@@ -1214,4 +1214,42 @@ export default {
 .quick-item:last-child, .record-item:last-child { border-bottom: none; }
 .record-item { padding: 22rpx 0; }
 .record-group-label { font-size: 22rpx; color: #9aa1b1; letter-spacing: 1rpx; }
+/* ===== 液态玻璃 v3：参考 liquid-glass-react / glisse ===== */
+.calorie-card {
+  background: linear-gradient(150deg, rgba(124, 92, 255, .94) 0%, rgba(139, 92, 246, .78) 46%, rgba(99, 102, 241, .90) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1rpx solid rgba(255, 255, 255, .38);
+  box-shadow:
+    0 22rpx 46rpx rgba(99, 102, 241, .38),
+    inset 0 1rpx 0 rgba(255, 255, 255, .45);
+}
+
+.week-stats, .plan-card, .water-card, .quick-card, .record-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .52) 0%, rgba(226, 219, 255, .34) 58%, rgba(196, 181, 253, .42) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1rpx solid rgba(255, 255, 255, .72);
+  box-shadow:
+    0 14rpx 34rpx rgba(76, 66, 150, .18),
+    inset 0 1rpx 0 rgba(255, 255, 255, .92);
+}
+
+.scan-btn {
+  background: linear-gradient(135deg, #7c5cff 0%, #6366f1 52%, #a855f7 100%);
+  border: 1rpx solid rgba(255, 255, 255, .35);
+  box-shadow:
+    0 16rpx 34rpx rgba(99, 102, 241, .38),
+    inset 0 1rpx 0 rgba(255, 255, 255, .45);
+}
+
+.kb-btn {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .55));
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1rpx solid rgba(255, 255, 255, .9);
+  box-shadow:
+    0 10rpx 24rpx rgba(76, 66, 150, .12),
+    inset 0 1rpx 0 rgba(255, 255, 255, .95);
+}
 </style>

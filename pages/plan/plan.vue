@@ -748,4 +748,28 @@ export default {
 .goal-input { border-radius: 16rpx; border-color: #eceef4; }
 .save-btn { border-radius: 999rpx; box-shadow: 0 12rpx 26rpx rgba(102, 126, 234, .28); }
 .section-title { font-size: 32rpx; font-weight: 700; color: #1f2937; }
+/* ===== 液态玻璃 v3：参考 liquid-glass-react / glisse ===== */
+.container { background: transparent; }
+.goal-card, .result-card, .macro-card, .tips-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .52) 0%, rgba(226, 219, 255, .34) 58%, rgba(196, 181, 253, .42) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1rpx solid rgba(255, 255, 255, .72);
+  box-shadow:
+    0 14rpx 34rpx rgba(76, 66, 150, .18),
+    inset 0 1rpx 0 rgba(255, 255, 255, .92);
+}
+
+.goal-input {
+  background: rgba(255, 255, 255, .40);
+  border: 1rpx solid rgba(255, 255, 255, .72);
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #7c5cff 0%, #6366f1 52%, #a855f7 100%);
+  border: 1rpx solid rgba(255, 255, 255, .35);
+  box-shadow:
+    0 14rpx 30rpx rgba(99, 102, 241, .35),
+    inset 0 1rpx 0 rgba(255, 255, 255, .45);
+}
 </style>

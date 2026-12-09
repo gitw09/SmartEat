@@ -1235,4 +1235,47 @@ export default {
   box-shadow: 0 12rpx 26rpx rgba(102, 126, 234, .26);
 }
 .section-title, .recommend-title { font-size: 32rpx; font-weight: 700; color: #1f2937; }
+/* ===== 液态玻璃 v3：参考 liquid-glass-react / glisse ===== */
+.container { background: transparent; }
+.plan-section, .filter-section, .recipe-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .52) 0%, rgba(226, 219, 255, .34) 58%, rgba(196, 181, 253, .42) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1rpx solid rgba(255, 255, 255, .72);
+  box-shadow:
+    0 14rpx 34rpx rgba(76, 66, 150, .18),
+    inset 0 1rpx 0 rgba(255, 255, 255, .92);
+}
+
+.user-info-card {
+  background: linear-gradient(150deg, rgba(124, 92, 255, .94), rgba(99, 102, 241, .88));
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1rpx solid rgba(255, 255, 255, .35);
+  box-shadow:
+    0 18rpx 40rpx rgba(99, 102, 241, .34),
+    inset 0 1rpx 0 rgba(255, 255, 255, .4);
+}
+
+.personalize-banner {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .45));
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1rpx solid rgba(255, 255, 255, .85);
+}
+
+.search-bar {
+  background: rgba(255, 255, 255, .62);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1rpx solid rgba(255, 255, 255, .8);
+}
+
+.apply-plan-btn, .save-personalize-btn, .detail-add-btn, .custom-recipe-btn {
+  background: linear-gradient(135deg, #7c5cff 0%, #6366f1 52%, #a855f7 100%);
+  border: 1rpx solid rgba(255, 255, 255, .35);
+  box-shadow:
+    0 14rpx 30rpx rgba(99, 102, 241, .35),
+    inset 0 1rpx 0 rgba(255, 255, 255, .45);
+}
 </style>
