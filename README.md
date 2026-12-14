@@ -1,86 +1,109 @@
 # 智食光 SmartEat
 
-基于 uni-app + Vue 3 + uniCloud 的智能饮食记录与健康管理应用。
+基于 **uni-app + Vue 3 + uniCloud** 的智能饮食记录与健康管理应用：拍照记录、700 条食物库、减脂计划、运动与饮水闭环。
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Vue](https://img.shields.io/badge/Vue-3-42b883.svg)](https://vuejs.org)
+[![uni-app](https://img.shields.io/badge/uni--app-Vue3-667eea.svg)](https://uniapp.dcloud.net.cn)
+
+## 界面预览
+
+> 预览为静态渲染（真实 template + 真实 CSS + 示例数据），不是真机截图。
+
+![首页 / 食谱 / 运动](preview/screen-1.png)
+
+![计划 / 我的 / AI 营养师](preview/screen-2.png)
 
 ## 功能
 
-- 拍照识别食物并记录热量
-- 内置 7 大类、700 种本地食物知识库，支持搜索、分类和自定义食物
-- 本地账号、数据导出与隐私政策
-- 首页快捷记录与条形码扫码记食
-- 条形码接入 Open Food Facts 查询商品营养信息，并支持手动兜底
-- 语音记录食物，自动识别“两个鸡蛋和一碗米饭”等表达并计算热量
-- 本周摄入概览
-- 按身体数据生成个性化食谱方案
-- 运动记录与今日热量消耗统计
-- 减脂计划计算与保存
-- 多目标训练计划：减脂、增肌、维持
-- 饮水记录与运动 MET 消耗计算，形成摄入消耗闭环
-- AI 营养师对话（规则匹配版，可替换为真实大模型接口）
+- **拍照识别**：拍照或选图，压缩后调用百度菜品识别，确认后记入热量
+- **食物知识库**：内置 7 大类、700 条本地食物数据，支持搜索、分类、自定义食物
+- **条形码记食**：接入 Open Food Facts，查询不到时支持手动录入兜底
+- **语音记食**：语音转文字 + 数量单位解析（如「两个鸡蛋和一碗米饭」）
+- **计划与目标**：减脂 / 增肌 / 维持三种目标，按 TDEE 生成每日热量与三大营养素
+- **运动与饮水**：MET 公式计算消耗，饮水与运动记录形成「摄入 - 消耗」闭环
+- **AI 营养师**：当前为规则匹配版本，可替换为真实大模型接口
+- **记录可编辑**：名称、热量随时修改，支持删除
+- **离线可用**：断网也能写入，联网后自动补传
+- **数据管理**：本地账号、JSON 导出、清空本地、删除云端数据
+- **隐私合规**：首次启动隐私告知、iOS 相机/相册/麦克风用途描述
+
+## 技术栈
+
+| 层 | 选型 |
+|---|---|
+| 前端 | uni-app（Vue 3，Options API） |
+| 后端 | uniCloud 阿里云：客户端直连 + 4 个云函数 |
+| 第三方 | 百度 AI（菜品识别 / 短语音识别）、Open Food Facts（免 Key） |
+| 界面 | 液态玻璃（Liquid Glass）风格：玻璃面板 + 光晕背景 |
 
 ## 项目结构
 
 ```text
 SmartEat/
-  pages/            页面
-  common/           公共常量、工具与存储封装
-  components/       可复用组件
-  uniCloud-aliyun/  uniCloud 云函数与数据库
-  static/           静态资源
+├── pages/                    11 个页面
+├── common/                   公共模块：storage / records / utils / constants ...
+├── components/               可复用组件
+├── uniCloud-aliyun/
+│   ├── cloudfunctions/       recognizeFood / barcodeQuery / voiceRecognize / generatePlan
+│   └── database/             5 个业务 schema
+├── static/tabbar/            tabBar 图标
+├── preview/                  界面静态预览（HTML + 截图）
+├── tools/                    辅助脚本：图标生成、数据测试、密钥扫描
+├── App.vue / main.js / pages.json / manifest.json
+├── SCAN-REPORT.md            代码扫描报告
+├── OPTIMIZATION-PLAN.md      优化方案与执行记录
+└── OPTIMIZATIONS.md          100 项优化清单
 ```
 
-## 运行
+## 快速开始
 
-1. 使用 HBuilderX 打开 `SmartEat` 目录。
-2. 在 HBuilderX 中关联并选择 uniCloud 阿里云服务空间。
-3. 上传 `recognizeFood`、`barcodeQuery`、`voiceRecognize` 和 `generatePlan` 云函数。
-4. 将 `uniCloud-aliyun/database/food_records.schema.json` 同步到云端数据库。
-5. 同步 `water_records.schema.json` 和 `exercise_records.schema.json`。
-6. 运行到浏览器、App 或小程序。
+1. 用 **HBuilderX** 打开项目目录
+2. 关联并选择 uniCloud 阿里云服务空间
+3. 上传云函数：`recognizeFood`、`barcodeQuery`、`voiceRecognize`、`generatePlan`
+4. 同步数据库 schema：`food_records`、`water_records`、`exercise_records`、`users`、`diet_plans`
+5. 运行到浏览器、App 或小程序
 
-## 密钥配置
+### 密钥配置
 
-百度识别密钥不要提交到仓库。请将真实密钥配置到云函数的环境变量中，或在 uniCloud 中使用安全配置中心，参考 [.env.example](.env.example)。
+不要把真实密钥提交到仓库。百度密钥通过云函数环境变量注入：
 
-## 条形码扫码
+| 变量 | 用于 |
+|---|---|
+| `BAIDU_API_KEY` | `recognizeFood`、`voiceRecognize` |
+| `BAIDU_SECRET_KEY` | `recognizeFood`、`voiceRecognize` |
 
-条形码页面使用 `uni.scanCode` 调起摄像头，并通过 `barcodeQuery` 云函数请求 Open Food Facts 免费开放数据库；Open Food Facts 无需 API Key。云函数内置了少量本地测试条码，可在无网络或查询不到时验证流程。
+参考 [.env.example](.env.example)，在 HBuilderX 的云函数「环境变量 / 安全配置中心」里配置。
 
-测试条码：
+## 开发与检查
 
-- `6901234567890`：智食光测试纯牛奶
-- `3017620422003`：Nutella 测试商品
+```bash
+# 数据与公式冒烟测试（13 项断言）
+node tools/test-data.mjs
 
-需要在 HBuilderX 中上传 `uniCloud-aliyun/cloudfunctions/barcodeQuery`，并把 `uniCloud-aliyun/database/food_records.schema.json` 同步到云端数据库。数据库 schema 中 `source` 字段用于标记记录来源，条码记录统一为 `barcode`。
+# 公开前的敏感信息扫描
+node tools/check-secrets.mjs
 
-## 语音记录
+# 重新生成界面预览（改动页面后可跑，输出 preview/）
+node preview/build.mjs
 
-语音页面使用 `uni.getRecorderManager()` 录制 WAV 音频，并通过 `voiceRecognize` 云函数调用百度短语音识别标准版。云函数识别出文本后，会根据 `food-map.js` 中的食物映射表解析数量和单位，再保存到 `food_records`，`source` 统一为 `voice`。
-
-需要在 `voiceRecognize` 云函数中配置 `BAIDU_API_KEY` 和 `BAIDU_SECRET_KEY` 环境变量。录音默认使用 16000 采样率、单声道、WAV 格式，最长 15 秒。
-
-百度语音识别配置步骤：
-
-1. 登录百度智能云控制台，完成实名认证。
-2. 创建应用，选择“语音技术”并开通“短语音识别标准版”。
-3. 在应用详情中获取 `API Key` 和 `Secret Key`。
-4. 在 uniCloud 云函数 `voiceRecognize` 的环境变量中配置 `BAIDU_API_KEY` 和 `BAIDU_SECRET_KEY`。
-5. 上传云函数后，使用“我吃了两个鸡蛋和一碗米饭”进行测试。
-
-## 训练目标
-
-“我的”页面支持 `cut`、`bulk`、`maintain` 三种目标，并保存到 `users.goalType`。计划页会调用 `generatePlan` 云函数计算 TDEE、每日热量和营养素分配，首页根据已保存计划展示不同颜色卡片。
-
-## 饮水与运动消耗
-
-首页可快速记录 `+200ml`、`+300ml`、`+500ml`，饮水历史保存在 `water_records` 集合。运动记录使用 MET 公式：
-
-```text
-消耗热量 = MET × 体重(kg) × 时长(小时)
+# 重新生成 tabBar 图标（需 Pillow）
+python tools/make-tabbar-icons.py
 ```
 
-运动记录写入 `exercise_records`，首页会读取今日运动消耗并从饮食摄入中扣除。
+## 说明文档
 
-## 优化清单
+- [SCAN-REPORT.md](SCAN-REPORT.md) — 全量代码扫描：问题分级、证据、影响
+- [OPTIMIZATION-PLAN.md](OPTIMIZATION-PLAN.md) — 优化方案、执行记录与待办
+- [OPTIMIZATIONS.md](OPTIMIZATIONS.md) — 100 项优化清单
 
-当前迭代的 100 项优化进度见 [OPTIMIZATIONS.md](OPTIMIZATIONS.md)。
+## 已知限制
+
+- 数据库当前依赖客户端生成的 `userId`，尚未接入 uni-id；上线前建议改为云函数代理或账号体系
+- 食物库营养成分按分类估算，热量为实测值
+- AI 营养师尚为规则匹配版
+- 微信小程序需在 `manifest.json` 填入自己的 `mp-weixin.appid`
+
+## 许可证
+
+[MIT](LICENSE) © 2026 gitw09
